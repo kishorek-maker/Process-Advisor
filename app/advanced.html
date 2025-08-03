@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP Process Advisor - Advanced</title>
+    
+    <!-- SAP UI5 Resources -->
+    <script id="sap-ui-bootstrap"
+        src="https://ui5.sap.com/resources/sap-ui-core.js"
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-libs="sap.m,sap.ui.core,sap.suite.ui.commons,sap.viz"
+        data-sap-ui-compatVersion="edge"
+        data-sap-ui-async="true">
+    </script>
+    
+    <!-- Chart.js for advanced charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        .process-advisor-header {
+            background: linear-gradient(135deg, #0070f2 0%, #005cb9 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .main-content {
+            padding: 2rem;
+            background: #f8f9fa;
+            min-height: calc(100vh - 200px);
+        }
+        
+        .kpi-container {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .kpi-tile {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            padding: 2rem;
+            flex: 1;
+            min-width: 200px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 4px solid #0070f2;
+        }
+        
+        .kpi-tile:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+        
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0070f2;
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+        
+        .kpi-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        
+        .kpi-trend {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .trend-up { color: #28a745; }
+        .trend-down { color: #dc3545; }
+        
+        .dashboard-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .section-header {
+            background: #f8f9fa;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .section-content {
+            padding: 2rem;
+        }
+        
+        .chart-container {
+            height: 400px;
+            position: relative;
+        }
+        
+        .ai-query-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .query-input {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin: 1rem 0;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .query-button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .query-button:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+        
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .recommendation-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #28a745;
+            transition: transform 0.3s ease;
+        }
+        
+        .recommendation-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .recommendation-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .recommendation-description {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        
+        .recommendation-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        
+        .priority-high { color: #dc3545; font-weight: 600; }
+        .priority-medium { color: #ffc107; font-weight: 600; }
+        .priority-low { color: #28a745; font-weight: 600; }
+        
+        .confidence-score {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        .process-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .process-table th,
+        .process-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .process-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-progress { background: #d1ecf1; color: #0c5460; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        
+        .hidden { display: none; }
+        .visible { display: block; }
+    </style>
+</head>
+<body class="sapUiBody" id="content">
+    <div>Loading SAP Process Advisor...</div>
+    
+    <script>
+        // Global state management
+        const AppState = {
+            currentView: 'dashboard',
+            processData: [],
+            recommendations: [],
+            kpis: {},
+            charts: {}
+        };
+        
+        // Mock data generator
+        function generateMockData() {
+            AppState.kpis = {
+                totalProcesses: 1247,
+                completedProcesses: 1089,
+                pendingProcesses: 158,
+                avgProcessingTime: 4.2,
+                slaCompliance: 89.3,
+                automationRate: 67.8,
+                costSavings: 245000,
+                efficiency: 92.1
+            };
+            
+            AppState.processData = [
+                { id: 'P001', name: 'Purchase Order Approval', status: 'Completed', duration: '2.3h', efficiency: '94%', department: 'Procurement' },
+                { id: 'P002', name: 'Leave Request Processing', status: 'In Progress', duration: '1.8h', efficiency: '87%', department: 'HR' },
+                { id: 'P003', name: 'Invoice Verification', status: 'Pending', duration: '3.1h', efficiency: '76%', department: 'Finance' },
+                { id: 'P004', name: 'Customer Onboarding', status: 'Completed', duration: '5.2h', efficiency: '91%', department: 'Sales' },
+                { id: 'P005', name: 'Expense Reimbursement', status: 'In Progress', duration: '2.7h', efficiency: '83%', department: 'Finance' }
+            ];
+            
+            AppState.recommendations = [
+                {
+                    title: 'Automate Invoice Approval Workflow',
+                    description: 'Implement RPA to reduce manual invoice processing time by 60% and eliminate human errors.',
+                    priority: 'High',
+                    confidence: 94,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$125,000/year'
+                },
+                {
+                    title: 'Optimize Leave Request Routing',
+                    description: 'Streamline approval hierarchy to reduce average processing time from 2.3 days to 4 hours.',
+                    priority: 'Medium',
+                    confidence: 87,
+                    impact: 'Medium',
+                    effort: 'Low',
+                    savings: '$45,000/year'
+                },
+                {
+                    title: 'Implement Predictive Analytics',
+                    description: 'Use ML models to predict process bottlenecks and proactively allocate resources.',
+                    priority: 'High',
+                    confidence: 91,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$200,000/year'
+                }
+            ];
+        }
+        
+        // Initialize the application
+        sap.ui.getCore().attachInit(function() {
+            generateMockData();
+            createApplication();
+        });
+        
+        function createApplication() {
+            sap.ui.require([
+                "sap/m/App", "sap/m/Page", "sap/m/Shell", "sap/m/Bar", "sap/m/Title", "sap/m/Button",
+                "sap/m/VBox", "sap/m/HBox", "sap/m/Text", "sap/m/SegmentedButton", "sap/m/SegmentedButtonItem",
+                "sap/m/Toolbar", "sap/m/ToolbarSpacer", "sap/ui/core/Icon", "sap/m/TextArea",
+                "sap/m/Dialog", "sap/m/Table", "sap/m/Column", "sap/m/ColumnListItem", "sap/m/Label",
+                "sap/ui/core/HTML"
+            ], function(App, Page, Shell, Bar, Title, Button, VBox, HBox, Text, SegmentedButton,
+                       SegmentedButtonItem, Toolbar, ToolbarSpacer, Icon, TextArea, Dialog, Table,
+                       Column, ColumnListItem, Label, HTML) {
+
+                let currentView = 'dashboard';
+                let aiDialog = null;
+
+                // Create main content containers
+                const dashboardContent = createDashboardContent();
+                const processesContent = createProcessesContent();
+                const recommendationsContent = createRecommendationsContent();
+                const analyticsContent = createAnalyticsContent();
+
+                // Hide all content initially
+                [processesContent, recommendationsContent, analyticsContent].forEach(content => {
+                    content.addStyleClass('hidden');
+                });
+
+                // Create navigation
+                const navigation = new SegmentedButton({
+                    selectedKey: "dashboard",
+                    items: [
+                        new SegmentedButtonItem({ key: "dashboard", text: "Dashboard", icon: "sap-icon://business-objects-experience" }),
+                        new SegmentedButtonItem({ key: "processes", text: "Processes", icon: "sap-icon://process" }),
+                        new SegmentedButtonItem({ key: "recommendations", text: "Recommendations", icon: "sap-icon://lightbulb" }),
+                        new SegmentedButtonItem({ key: "analytics", text: "Analytics", icon: "sap-icon://line-charts" })
+                    ],
+                    selectionChange: function(oEvent) {
+                        const selectedKey = oEvent.getParameter("item").getKey();
+                        switchView(selectedKey);
+                    }
+                });
+
+                // Create AI Assistant button
+                const aiButton = new Button({
+                    text: "Ask AI Assistant",
+                    icon: "sap-icon://ai",
+                    type: "Emphasized",
+                    press: function() {
+                        openAIDialog();
+                    }
+                });
+
+                // Create main page
+                const mainPage = new Page({
+                    customHeader: new Bar({
+                        class: "process-advisor-header",
+                        contentLeft: [
+                            new HBox({
+                                alignItems: "Center",
+                                items: [
+                                    new Icon({ src: "sap-icon://process", size: "2.5rem", color: "white" }).addStyleClass("sapUiMediumMarginEnd"),
+                                    new VBox({
+                                        items: [
+                                            new Title({ text: "SAP Process Advisor", level: "H1" }).addStyleClass("sapUiNoMargin"),
+                                            new Text({ text: "Intelligent Process Analysis & Optimization Platform" }).addStyleClass("sapUiNoMargin")
+                                        ]
+                                    })
+                                ]
+                            })
+                        ],
+                        contentRight: [
+                            new Button({ icon: "sap-icon://question-mark", type: "Transparent", tooltip: "Help & Documentation" }),
+                            new Button({ icon: "sap-icon://settings", type: "Transparent", tooltip: "System Settings" }),
+                            new Button({ text: "John Smith", icon: "sap-icon://person-placeholder", type: "Transparent", tooltip: "User Profile" })
+                        ]
+                    }),
+                    subHeader: new Toolbar({
+                        content: [
+                            new ToolbarSpacer(),
+                            navigation,
+                            new ToolbarSpacer(),
+                            aiButton
+                        ]
+                    }),
+                    content: [
+                        new HTML({ content: '<div class="main-content"></div>' }),
+                        dashboardContent,
+                        processesContent,
+                        recommendationsContent,
+                        analyticsContent
+                    ]
+                });
+
+                // Create app and shell
+                const app = new App({ pages: [mainPage] });
+                const shell = new Shell({ app: app });
+
+                shell.placeAt("content");
+
+                // Initialize charts after DOM is ready
+                setTimeout(() => {
+                    initializeCharts();
+                }, 1000);
+
+                // View switching function
+                function switchView(viewName) {
+                    // Hide all views
+                    [dashboardContent, processesContent, recommendationsContent, analyticsContent].forEach(content => {
+                        content.addStyleClass('hidden');
+                    });
+
+                    // Show selected view
+                    switch(viewName) {
+                        case 'dashboard':
+                            dashboardContent.removeStyleClass('hidden');
+                            setTimeout(() => initializeCharts(), 100);
+                            break;
+                        case 'processes':
+                            processesContent.removeStyleClass('hidden');
+                            break;
+                        case 'recommendations':
+                            recommendationsContent.removeStyleClass('hidden');
+                            break;
+                        case 'analytics':
+                            analyticsContent.removeStyleClass('hidden');
+                            setTimeout(() => initializeAnalyticsCharts(), 100);
+                            break;
+                    }
+                    currentView = viewName;
+                }
+
+                // AI Dialog function
+                function openAIDialog() {
+                    if (!aiDialog) {
+                        aiDialog = createAIDialog();
+                    }
+                    aiDialog.open();
+                }
+
+                // Content creation functions
+                function createDashboardContent() {
+                    return new HTML({
+                        content: `
+                            <div class="dashboard-section">
+                                <div class="section-header">
+                                    <h2 style="margin: 0; color: #333;">AI-Powered Query Interface</h2>
+                                </div>
+                                <div class="section-content">
+                                    <div class="ai-query-panel">
+                                        <h3 style="margin: 0 0 1rem 0;">Ask AI About Your Business Processes</h3>
+                                        <p style="margin: 0 0 1rem 0; opacity: 0.9;">Use natural language to query your process data and get intelligent recommendations.</p>
+                                        <textarea id="aiQueryInput" class="query-input" placeholder="Example: 'What are the main bottlenecks in our purchase order process?' or 'How can we improve invoice processing efficiency?'"></textarea>
+                                        <button class="query-button" onclick="processAIQuery()">🤖 Analyze with AI</button>
+                                        <div id="aiResults" style="margin-top: 1rem; display: none;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="kpi-container">
+                                <div class="kpi-tile">
+                                    <div class="kpi-value">${AppState.kpis.totalProcesses}</div>
+                                    <div class="kpi-label">Total Processes</div>
+                                    <div class="kpi-trend trend-up">↗ +12% this month</div>
+                                </div>
+                                <div class="kpi-tile">
+                                    <div class="kpi-value">${AppState.kpis.slaCompliance}%</div>
+                                    <div class="kpi-label">SLA Compliance</div>
+                                    <div class="kpi-trend trend-up">↗ +3.2% this week</div>
+                                </div>
+                                <div class="kpi-tile">
+                                    <div class="kpi-value">${AppState.recommendations.length}</div>
+                                    <div class="kpi-label">Active Recommendations</div>
+                                    <div class="kpi-trend trend-down">↘ -2 from last week</div>
+                                </div>
+                                <div class="kpi-tile">
+                                    <div class="kpi-value">${AppState.kpis.automationRate}%</div>
+                                    <div class="kpi-label">Automation Rate</div>
+                                    <div class="kpi-trend trend-up">↗ +5.1% this month</div>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-section">
+                                <div class="section-header">
+                                    <h3 style="margin: 0;">Process Performance Trends</h3>
+                                </div>
+                                <div class="section-content">
+                                    <div class="chart-container">
+                                        <canvas id="performanceChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-section">
+                                <div class="section-header">
+                                    <h3 style="margin: 0;">Department Efficiency Overview</h3>
+                                </div>
+                                <div class="section-content">
+                                    <div class="chart-container">
+                                        <canvas id="departmentChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        `
+                    });
+                }
+
+                function createProcessesContent() {
+                    const processTableHTML = `
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h2 style="margin: 0;">Active Business Processes</h2>
+                            </div>
+                            <div class="section-content">
+                                <table class="process-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Process ID</th>
+                                            <th>Process Name</th>
+                                            <th>Status</th>
+                                            <th>Duration</th>
+                                            <th>Efficiency</th>
+                                            <th>Department</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${AppState.processData.map(process => `
+                                            <tr>
+                                                <td><strong>${process.id}</strong></td>
+                                                <td>${process.name}</td>
+                                                <td><span class="status-badge status-${process.status.toLowerCase().replace(' ', '')}">${process.status}</span></td>
+                                                <td>${process.duration}</td>
+                                                <td>${process.efficiency}</td>
+                                                <td>${process.department}</td>
+                                                <td>
+                                                    <button style="padding: 0.25rem 0.75rem; margin-right: 0.5rem; border: 1px solid #0070f2; background: white; color: #0070f2; border-radius: 4px; cursor: pointer;">View</button>
+                                                    <button style="padding: 0.25rem 0.75rem; border: 1px solid #28a745; background: white; color: #28a745; border-radius: 4px; cursor: pointer;">Optimize</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h3 style="margin: 0;">Process Flow Visualization</h3>
+                            </div>
+                            <div class="section-content">
+                                <div class="chart-container">
+                                    <canvas id="processFlowChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    return new HTML({ content: processTableHTML });
+                }
+
+                function createRecommendationsContent() {
+                    const recommendationsHTML = `
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h2 style="margin: 0;">AI-Generated Process Recommendations</h2>
+                            </div>
+                            <div class="section-content">
+                                <div class="recommendations-grid">
+                                    ${AppState.recommendations.map(rec => `
+                                        <div class="recommendation-card">
+                                            <div class="recommendation-title">${rec.title}</div>
+                                            <div class="recommendation-description">${rec.description}</div>
+                                            <div class="recommendation-meta">
+                                                <div>
+                                                    <span class="priority-${rec.priority.toLowerCase()}">Priority: ${rec.priority}</span> |
+                                                    <span>Impact: ${rec.impact}</span> |
+                                                    <span>Effort: ${rec.effort}</span>
+                                                </div>
+                                                <div class="confidence-score">${rec.confidence}% Confidence</div>
+                                            </div>
+                                            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e9ecef;">
+                                                <strong>Estimated Savings: ${rec.savings}</strong>
+                                            </div>
+                                            <div style="margin-top: 1rem;">
+                                                <button style="padding: 0.5rem 1rem; background: #0070f2; color: white; border: none; border-radius: 6px; margin-right: 0.5rem; cursor: pointer;">Implement</button>
+                                                <button style="padding: 0.5rem 1rem; background: white; color: #0070f2; border: 1px solid #0070f2; border-radius: 6px; cursor: pointer;">View Details</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    return new HTML({ content: recommendationsHTML });
+                }
+
+                function createAnalyticsContent() {
+                    return new HTML({
+                        content: `
+                            <div class="dashboard-section">
+                                <div class="section-header">
+                                    <h2 style="margin: 0;">Advanced Process Analytics</h2>
+                                </div>
+                                <div class="section-content">
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                                        <div class="chart-container">
+                                            <h4>Process Completion Trends</h4>
+                                            <canvas id="completionTrendsChart"></canvas>
+                                        </div>
+                                        <div class="chart-container">
+                                            <h4>Bottleneck Analysis</h4>
+                                            <canvas id="bottleneckChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-section">
+                                <div class="section-header">
+                                    <h3 style="margin: 0;">ROI Analysis & Predictions</h3>
+                                </div>
+                                <div class="section-content">
+                                    <div class="chart-container">
+                                        <canvas id="roiChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        `
+                    });
+                }
+            });
+        }
+
+        // AI Query Processing Function
+        function processAIQuery() {
+            const queryInput = document.getElementById('aiQueryInput');
+            const resultsDiv = document.getElementById('aiResults');
+            const query = queryInput.value.trim();
+
+            if (!query) {
+                alert('Please enter a query first.');
+                return;
+            }
+
+            // Show loading
+            resultsDiv.innerHTML = '<div style="text-align: center; padding: 1rem;"><div style="display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #ffffff; border-radius: 50%; animation: spin 1s linear infinite;"></div> AI is analyzing your query...</div>';
+            resultsDiv.style.display = 'block';
+
+            // Simulate AI processing
+            setTimeout(() => {
+                const aiResponse = generateAIResponse(query);
+                resultsDiv.innerHTML = aiResponse;
+            }, 2000);
+        }
+
+        function generateAIResponse(query) {
+            const responses = {
+                'bottleneck': `
+                    <div style="background: rgba(255,255,255,0.1); padding: 1.5rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 1rem 0; color: white;">🔍 AI Analysis Results</h4>
+                        <p style="margin: 0 0 1rem 0;">Based on your process data analysis, I've identified the following bottlenecks:</p>
+                        <ul style="margin: 0; padding-left: 1.5rem;">
+                            <li><strong>Invoice Approval Process:</strong> 73% of delays occur at manager approval stage (avg 2.3 days)</li>
+                            <li><strong>Purchase Order Processing:</strong> Manual data entry causes 45% of processing delays</li>
+                            <li><strong>Leave Request Workflow:</strong> Cross-department approvals create 1.8-day average delays</li>
+                        </ul>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                            <strong>💡 Recommended Actions:</strong>
+                            <br>• Implement automated approval routing for invoices under $5,000
+                            <br>• Deploy RPA for purchase order data entry
+                            <br>• Create parallel approval workflows for leave requests
+                        </div>
+                    </div>
+                `,
+                'efficiency': `
+                    <div style="background: rgba(255,255,255,0.1); padding: 1.5rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 1rem 0; color: white;">📈 Efficiency Improvement Analysis</h4>
+                        <p style="margin: 0 0 1rem 0;">Here are the top opportunities to improve process efficiency:</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                            <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 6px;">
+                                <strong>Automation Potential</strong><br>
+                                67% of manual tasks can be automated<br>
+                                <em>Estimated savings: $245,000/year</em>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 6px;">
+                                <strong>Process Optimization</strong><br>
+                                23% reduction in processing time possible<br>
+                                <em>Through workflow redesign</em>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                'default': `
+                    <div style="background: rgba(255,255,255,0.1); padding: 1.5rem; border-radius: 8px;">
+                        <h4 style="margin: 0 0 1rem 0; color: white;">🤖 AI Process Insights</h4>
+                        <p style="margin: 0 0 1rem 0;">Based on your query: "<em>${query}</em>"</p>
+                        <p style="margin: 0 0 1rem 0;">I've analyzed your current process data and found:</p>
+                        <ul style="margin: 0; padding-left: 1.5rem;">
+                            <li>Current process efficiency: 89.3%</li>
+                            <li>Average processing time: 4.2 hours</li>
+                            <li>Automation opportunities: 23 processes identified</li>
+                            <li>Potential cost savings: $370,000 annually</li>
+                        </ul>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                            <strong>Next Steps:</strong> Review the Recommendations tab for detailed implementation plans.
+                        </div>
+                    </div>
+                `
+            };
+
+            if (query.toLowerCase().includes('bottleneck')) return responses.bottleneck;
+            if (query.toLowerCase().includes('efficiency') || query.toLowerCase().includes('improve')) return responses.efficiency;
+            return responses.default;
+        }
+    </script>
+
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    <script>
+        // Chart initialization functions
+        function initializeCharts() {
+            // Performance Chart
+            const performanceCtx = document.getElementById('performanceChart');
+            if (performanceCtx) {
+                new Chart(performanceCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Process Completion Rate',
+                            data: [85, 87, 89, 91, 89, 93],
+                            borderColor: '#0070f2',
+                            backgroundColor: 'rgba(0, 112, 242, 0.1)',
+                            tension: 0.4
+                        }, {
+                            label: 'SLA Compliance',
+                            data: [82, 84, 86, 88, 87, 89],
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Monthly Performance Trends'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 75,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Department Chart
+            const departmentCtx = document.getElementById('departmentChart');
+            if (departmentCtx) {
+                new Chart(departmentCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Finance', 'HR', 'Procurement', 'Sales', 'Operations'],
+                        datasets: [{
+                            data: [25, 20, 18, 22, 15],
+                            backgroundColor: [
+                                '#0070f2',
+                                '#28a745',
+                                '#ffc107',
+                                '#dc3545',
+                                '#6f42c1'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Process Distribution by Department'
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function initializeAnalyticsCharts() {
+            // Completion Trends Chart
+            const completionCtx = document.getElementById('completionTrendsChart');
+            if (completionCtx) {
+                new Chart(completionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{
+                            label: 'Completed',
+                            data: [245, 267, 289, 312],
+                            backgroundColor: '#28a745'
+                        }, {
+                            label: 'In Progress',
+                            data: [45, 38, 42, 35],
+                            backgroundColor: '#ffc107'
+                        }, {
+                            label: 'Delayed',
+                            data: [12, 8, 15, 9],
+                            backgroundColor: '#dc3545'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { stacked: true },
+                            y: { stacked: true }
+                        }
+                    }
+                });
+            }
+
+            // Bottleneck Chart
+            const bottleneckCtx = document.getElementById('bottleneckChart');
+            if (bottleneckCtx) {
+                new Chart(bottleneckCtx, {
+                    type: 'horizontalBar',
+                    data: {
+                        labels: ['Manual Approval', 'Data Entry', 'Document Review', 'System Integration', 'Validation'],
+                        datasets: [{
+                            label: 'Average Delay (hours)',
+                            data: [8.5, 6.2, 4.8, 3.1, 2.3],
+                            backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#28a745', '#20c997']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y'
+                    }
+                });
+            }
+
+            // ROI Chart
+            const roiCtx = document.getElementById('roiChart');
+            if (roiCtx) {
+                new Chart(roiCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024', 'Q1 2025 (Projected)', 'Q2 2025 (Projected)'],
+                        datasets: [{
+                            label: 'Cost Savings ($K)',
+                            data: [45, 67, 89, 125, 156, 189],
+                            borderColor: '#0070f2',
+                            backgroundColor: 'rgba(0, 112, 242, 0.1)',
+                            tension: 0.4
+                        }, {
+                            label: 'ROI %',
+                            data: [12, 18, 24, 32, 38, 45],
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                grid: {
+                                    drawOnChartArea: false,
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<mvc:View
+    controllerName="processadvisor.controller.Recommendations"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f">
+
+    <Page title="AI Recommendations" showNavButton="false">
+        
+        <content>
+            <VBox class="sapUiMediumMargin">
+                
+                <!-- Filter and Action Bar -->
+                <Panel class="sapUiMediumMarginBottom">
+                    <content>
+                        <Toolbar class="sapUiMediumMargin">
+                            <SearchField 
+                                value="{view>/recommendationFilters/searchText}"
+                                placeholder="Search recommendations..."
+                                width="300px"
+                                search="onSearch"
+                                class="sapUiMediumMarginEnd"/>
+                            
+                            <ComboBox 
+                                selectedKey="{view>/recommendationFilters/category}"
+                                placeholder="Category"
+                                width="200px"
+                                selectionChange="onFilterChange"
+                                class="sapUiSmallMarginEnd">
+                                <items>
+                                    <core:Item key="" text="All Categories"/>
+                                    <core:Item key="AUTOMATION" text="Automation"/>
+                                    <core:Item key="UI_IMPROVEMENT" text="UI Improvement"/>
+                                    <core:Item key="APPROVAL_OPTIMIZATION" text="Approval Optimization"/>
+                                    <core:Item key="PROCESS_SIMPLIFICATION" text="Process Simplification"/>
+                                    <core:Item key="MOBILE_ENABLEMENT" text="Mobile Enablement"/>
+                                    <core:Item key="PERFORMANCE" text="Performance"/>
+                                </items>
+                            </ComboBox>
+                            
+                            <ComboBox 
+                                selectedKey="{view>/recommendationFilters/priority}"
+                                placeholder="Priority"
+                                width="150px"
+                                selectionChange="onFilterChange"
+                                class="sapUiSmallMarginEnd">
+                                <items>
+                                    <core:Item key="" text="All Priorities"/>
+                                    <core:Item key="CRITICAL" text="Critical"/>
+                                    <core:Item key="HIGH" text="High"/>
+                                    <core:Item key="MEDIUM" text="Medium"/>
+                                    <core:Item key="LOW" text="Low"/>
+                                </items>
+                            </ComboBox>
+                            
+                            <ComboBox 
+                                selectedKey="{view>/recommendationFilters/status}"
+                                placeholder="Status"
+                                width="150px"
+                                selectionChange="onFilterChange"
+                                class="sapUiSmallMarginEnd">
+                                <items>
+                                    <core:Item key="" text="All Status"/>
+                                    <core:Item key="ACTIVE" text="Active"/>
+                                    <core:Item key="IMPLEMENTED" text="Implemented"/>
+                                    <core:Item key="DISMISSED" text="Dismissed"/>
+                                </items>
+                            </ComboBox>
+                            
+                            <ToolbarSpacer/>
+                            
+                            <Button 
+                                text="Generate New" 
+                                icon="sap-icon://ai"
+                                type="Emphasized"
+                                press="onGenerateNew"
+                                class="sapUiSmallMarginEnd"/>
+                            
+                            <Button 
+                                text="Bulk Actions" 
+                                icon="sap-icon://action"
+                                enabled="{= ${view>/selectedRecommendations}.length > 0 }"
+                                press="onBulkActions"
+                                class="sapUiSmallMarginEnd"/>
+                            
+                            <Button 
+                                text="Export" 
+                                icon="sap-icon://download"
+                                press="onExportRecommendations"/>
+                        </Toolbar>
+                    </content>
+                </Panel>
+
+                <!-- Recommendation Statistics -->
+                <Panel headerText="Recommendation Overview" class="sapUiMediumMarginBottom">
+                    <content>
+                        <HBox class="sapUiMediumMargin">
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/recommendationStats/total}" class="kpi-value"/>
+                                <Text text="Total Recommendations" class="kpi-label"/>
+                                <core:Icon src="sap-icon://lightbulb" size="1.5rem" color="#0070f2" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/recommendationStats/active}" class="kpi-value"/>
+                                <Text text="Active" class="kpi-label"/>
+                                <core:Icon src="sap-icon://status-positive" size="1.5rem" color="#2e7d32" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/recommendationStats/implemented}" class="kpi-value"/>
+                                <Text text="Implemented" class="kpi-label"/>
+                                <core:Icon src="sap-icon://complete" size="1.5rem" color="#1976d2" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/recommendationStats/avgConfidence}%" class="kpi-value"/>
+                                <Text text="Avg Confidence" class="kpi-label"/>
+                                <core:Icon src="sap-icon://ai" size="1.5rem" color="#7b1fa2" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="${view>/recommendationStats/totalSavings}" class="kpi-value"/>
+                                <Text text="Potential Savings" class="kpi-label"/>
+                                <core:Icon src="sap-icon://money-bills" size="1.5rem" color="#ef6c00" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/recommendationStats/avgROI}%" class="kpi-value"/>
+                                <Text text="Avg Expected ROI" class="kpi-label"/>
+                                <core:Icon src="sap-icon://trend-up" size="1.5rem" color="#c62828" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                        </HBox>
+                    </content>
+                </Panel>
+
+                <!-- No Recommendations Message -->
+                <VBox visible="{= ${view>/recommendationStats/total} === 0 }" 
+                      alignItems="Center" 
+                      class="sapUiLargeMargin">
+                    <core:Icon src="sap-icon://lightbulb" size="4rem" color="#666" class="sapUiLargeMarginBottom"/>
+                    <Title text="No Recommendations Available" level="H2" class="sapUiMediumMarginBottom"/>
+                    <Text text="Generate AI-powered recommendations by analyzing your business processes." 
+                          textAlign="Center" 
+                          class="sapUiMediumMarginBottom"/>
+                    <Button text="Generate Recommendations" 
+                            icon="sap-icon://ai" 
+                            type="Emphasized" 
+                            press="onGenerateNew"/>
+                </VBox>
+
+                <!-- Recommendations List -->
+                <VBox visible="{= ${view>/recommendationStats/total} > 0 }">
+                    
+                    <!-- Priority Recommendations -->
+                    <Panel headerText="High Priority Recommendations" 
+                           class="sapUiMediumMarginBottom"
+                           visible="{= ${view>/highPriorityRecommendations}.length > 0 }">
+                        <content>
+                            <List items="{view>/highPriorityRecommendations}" 
+                                  mode="MultiSelect"
+                                  selectionChange="onSelectionChange"
+                                  class="sapUiMediumMargin">
+                                <CustomListItem press="onRecommendationPress">
+                                    <f:Card class="recommendation-card" width="100%">
+                                        <f:header>
+                                            <f:Header title="{view>title}">
+                                                <f:toolbar>
+                                                    <Toolbar>
+                                                        <Text text="{view>category}" class="sapUiTinyText"/>
+                                                        <ToolbarSpacer/>
+                                                        <Text text="{view>priority}" 
+                                                              class="recommendation-priority priority-{= ${view>priority}.toLowerCase() }"/>
+                                                        <core:Icon src="sap-icon://ai" size="1rem" color="#667eea" class="sapUiTinyMarginBegin"/>
+                                                    </Toolbar>
+                                                </f:toolbar>
+                                            </f:Header>
+                                        </f:header>
+                                        <f:content>
+                                            <VBox class="sapUiMediumMargin">
+                                                <Text text="{view>description}" maxLines="3" class="sapUiMediumMarginBottom"/>
+                                                
+                                                <HBox justifyContent="SpaceBetween" alignItems="Center">
+                                                    <VBox>
+                                                        <HBox alignItems="Center" class="sapUiTinyMarginBottom">
+                                                            <Text text="Confidence: " class="sapUiTinyText"/>
+                                                            <Text text="{= Math.round(${view>confidenceScore} * 100) }%" 
+                                                                  class="confidence-score"/>
+                                                        </HBox>
+                                                        <HBox alignItems="Center">
+                                                            <Text text="Expected ROI: " class="sapUiTinyText"/>
+                                                            <Text text="{view>expectedROI}%" class="sapUiTinyText"/>
+                                                        </HBox>
+                                                    </VBox>
+                                                    
+                                                    <VBox alignItems="End">
+                                                        <Text text="Potential Savings" class="sapUiTinyText"/>
+                                                        <Text text="${view>estimatedSavings}" class="kpi-value" style="font-size: 1.2rem;"/>
+                                                    </VBox>
+                                                    
+                                                    <VBox alignItems="End">
+                                                        <Text text="Implementation" class="sapUiTinyText"/>
+                                                        <Text text="{view>estimatedEffort}" class="sapUiTinyText"/>
+                                                    </VBox>
+                                                    
+                                                    <HBox>
+                                                        <Button text="View Details" 
+                                                                type="Emphasized" 
+                                                                press="onRecommendationPress"
+                                                                class="sapUiTinyMarginEnd"/>
+                                                        <Button text="Implement" 
+                                                                icon="sap-icon://complete"
+                                                                press="onImplementRecommendation"/>
+                                                    </HBox>
+                                                </HBox>
+                                            </VBox>
+                                        </f:content>
+                                    </f:Card>
+                                </CustomListItem>
+                            </List>
+                        </content>
+                    </Panel>
+
+                    <!-- All Recommendations Table -->
+                    <Panel headerText="All Recommendations">
+                        <content>
+                            <Table
+                                items="{/Recommendations}"
+                                id="recommendationsTable"
+                                mode="MultiSelect"
+                                selectionChange="onSelectionChange"
+                                growing="true"
+                                growingThreshold="20"
+                                class="sapUiMediumMargin">
+                                
+                                <headerToolbar>
+                                    <Toolbar>
+                                        <Title text="Recommendations ({= ${/Recommendations}.length })"/>
+                                        <ToolbarSpacer/>
+                                        <Text text="{= ${view>/selectedRecommendations}.length } selected" 
+                                              visible="{= ${view>/selectedRecommendations}.length > 0 }"/>
+                                    </Toolbar>
+                                </headerToolbar>
+
+                                <columns>
+                                    <Column width="20rem">
+                                        <Text text="Recommendation"/>
+                                    </Column>
+                                    <Column width="8rem">
+                                        <Text text="Category"/>
+                                    </Column>
+                                    <Column width="6rem">
+                                        <Text text="Priority"/>
+                                    </Column>
+                                    <Column width="8rem">
+                                        <Text text="Confidence"/>
+                                    </Column>
+                                    <Column width="8rem">
+                                        <Text text="Potential Savings"/>
+                                    </Column>
+                                    <Column width="6rem">
+                                        <Text text="ROI"/>
+                                    </Column>
+                                    <Column width="8rem">
+                                        <Text text="Status"/>
+                                    </Column>
+                                    <Column width="10rem">
+                                        <Text text="Actions"/>
+                                    </Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem press="onRecommendationPress">
+                                        <cells>
+                                            <VBox>
+                                                <Link text="{title}" press="onRecommendationPress"/>
+                                                <Text text="{description}" maxLines="2" class="sapUiTinyText"/>
+                                                <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                                                    <core:Icon src="sap-icon://ai" size="0.75rem" color="#667eea" class="sapUiTinyMarginEnd"/>
+                                                    <Text text="AI Generated" class="sapUiTinyText"/>
+                                                </HBox>
+                                            </VBox>
+                                            
+                                            <Text text="{category}"/>
+                                            
+                                            <ObjectStatus 
+                                                text="{priority}"
+                                                state="{= ${priority} === 'CRITICAL' ? 'Error' : 
+                                                         ${priority} === 'HIGH' ? 'Warning' : 
+                                                         ${priority} === 'MEDIUM' ? 'Information' : 'Success' }"/>
+                                            
+                                            <VBox>
+                                                <ProgressIndicator 
+                                                    percentValue="{= ${confidenceScore} * 100 }"
+                                                    displayValue="{= Math.round(${confidenceScore} * 100) }%"
+                                                    width="80px"/>
+                                                <Text text="AI Model: {aiModel}" class="sapUiTinyText"/>
+                                            </VBox>
+                                            
+                                            <VBox>
+                                                <Text text="${estimatedSavings}"/>
+                                                <Text text="Effort: {estimatedEffort}" class="sapUiTinyText"/>
+                                            </VBox>
+                                            
+                                            <Text text="{expectedROI}%"/>
+                                            
+                                            <ObjectStatus 
+                                                text="{= ${isImplemented} ? 'Implemented' : ${status} }"
+                                                state="{= ${isImplemented} ? 'Success' : 
+                                                         ${status} === 'ACTIVE' ? 'Information' : 'None' }"/>
+                                            
+                                            <HBox>
+                                                <Button 
+                                                    icon="sap-icon://detail-view" 
+                                                    type="Transparent"
+                                                    tooltip="View Details"
+                                                    press="onRecommendationPress"/>
+                                                <Button 
+                                                    icon="sap-icon://complete" 
+                                                    type="Transparent"
+                                                    tooltip="Mark as Implemented"
+                                                    enabled="{= !${isImplemented} }"
+                                                    press="onImplementRecommendation"/>
+                                                <MenuButton 
+                                                    icon="sap-icon://overflow"
+                                                    type="Transparent"
+                                                    tooltip="More Actions">
+                                                    <menu>
+                                                        <Menu>
+                                                            <MenuItem text="Provide Feedback" icon="sap-icon://feedback" press="onProvideFeedback"/>
+                                                            <MenuItem text="Dismiss" icon="sap-icon://decline" press="onDismissRecommendation"/>
+                                                            <MenuItem text="Export Details" icon="sap-icon://download" press="onExportRecommendation"/>
+                                                        </Menu>
+                                                    </menu>
+                                                </MenuButton>
+                                            </HBox>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </content>
+                    </Panel>
+
+                </VBox>
+
+            </VBox>
+        </content>
+        
+    </Page>
+
+</mvc:View>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP Process Advisor - Simple</title>
+    
+    <!-- SAP UI5 Resources -->
+    <script id="sap-ui-bootstrap"
+        src="https://ui5.sap.com/resources/sap-ui-core.js"
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-libs="sap.m,sap.ui.core"
+        data-sap-ui-resourceroots='{
+            "processadvisor": "./"
+        }'
+        data-sap-ui-compatVersion="edge"
+        data-sap-ui-async="true">
+    </script>
+    
+    <script>
+        sap.ui.getCore().attachInit(function() {
+            sap.ui.require([
+                "sap/ui/core/ComponentContainer",
+                "processadvisor/SimpleComponent"
+            ], function(ComponentContainer, SimpleComponent) {
+                
+                new ComponentContainer({
+                    component: new SimpleComponent(),
+                    async: true
+                }).placeAt("content");
+                
+            });
+        });
+    </script>
+</head>
+<body class="sapUiBody" id="content">
+    <div>Loading...</div>
+</body>
+</html>

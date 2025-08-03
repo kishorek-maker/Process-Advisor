@@ -1,0 +1,235 @@
+<mvc:View
+    controllerName="processadvisor.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    
+    <Shell id="shell">
+        <App id="app" class="sapUiSizeCompact">
+            
+            <!-- Header -->
+            <customHeader>
+                <Bar class="process-advisor-header">
+                    <contentLeft>
+                        <HBox alignItems="Center">
+                            <core:Icon src="sap-icon://process" size="2rem" color="white" class="sapUiMediumMarginEnd"/>
+                            <VBox>
+                                <Title text="SAP Process Advisor" class="process-advisor-title"/>
+                                <Text text="Intelligent Process Analysis &amp; Optimization" class="process-advisor-subtitle"/>
+                            </VBox>
+                        </HBox>
+                    </contentLeft>
+                    <contentRight>
+                        <HBox alignItems="Center">
+                            <Button 
+                                icon="sap-icon://question-mark" 
+                                type="Transparent" 
+                                tooltip="Help"
+                                press="onHelpPress"/>
+                            <Button 
+                                icon="sap-icon://settings" 
+                                type="Transparent" 
+                                tooltip="Settings"
+                                press="onSettingsPress"/>
+                            <Button 
+                                text="{view>/currentUser/name}" 
+                                icon="sap-icon://person-placeholder" 
+                                type="Transparent"
+                                press="onUserMenuPress"/>
+                        </HBox>
+                    </contentRight>
+                </Bar>
+            </customHeader>
+
+            <!-- Navigation -->
+            <subHeader>
+                <Toolbar>
+                    <ToolbarSpacer/>
+                    <SegmentedButton selectedKey="{view>/navigation/selectedKey}" selectionChange="onNavigationChange">
+                        <items>
+                            <SegmentedButtonItem key="dashboard" text="Dashboard" icon="sap-icon://business-objects-experience"/>
+                            <SegmentedButtonItem key="processes" text="Processes" icon="sap-icon://process"/>
+                            <SegmentedButtonItem key="recommendations" text="Recommendations" icon="sap-icon://lightbulb"/>
+                            <SegmentedButtonItem key="analytics" text="Analytics" icon="sap-icon://line-charts"/>
+                        </items>
+                    </SegmentedButton>
+                    <ToolbarSpacer/>
+                    
+                    <!-- AI Query Button -->
+                    <Button 
+                        text="Ask AI Assistant" 
+                        icon="sap-icon://ai"
+                        type="Emphasized"
+                        press="onAIQueryPress"
+                        class="sapUiMediumMarginBegin">
+                        <customData>
+                            <core:CustomData key="ai-badge" value="true"/>
+                        </customData>
+                    </Button>
+                </Toolbar>
+            </subHeader>
+
+            <!-- Main Content Area -->
+            <pages>
+                <!-- This will be populated by the router -->
+            </pages>
+
+        </App>
+    </Shell>
+
+    <!-- AI Query Dialog -->
+    <Dialog id="aiQueryDialog" 
+            title="AI Process Assistant" 
+            contentWidth="600px" 
+            contentHeight="500px"
+            visible="{view>/queryPanel/visible}"
+            afterClose="onAIQueryDialogClose">
+        
+        <content>
+            <VBox class="sapUiMediumMargin">
+                
+                <!-- Query Input -->
+                <VBox class="sapUiMediumMarginBottom">
+                    <Label text="Ask me anything about your business processes:" class="sapUiSmallMarginBottom"/>
+                    <TextArea 
+                        value="{view>/queryPanel/queryText}"
+                        placeholder="e.g., 'What are the main bottlenecks in our purchase requisition process?' or 'How can we improve our leave approval efficiency?'"
+                        rows="4"
+                        width="100%"
+                        class="sapUiMediumMarginBottom"/>
+                    
+                    <HBox justifyContent="SpaceBetween" alignItems="Center">
+                        <HBox alignItems="Center">
+                            <core:Icon src="sap-icon://ai" size="1rem" color="#667eea" class="sapUiTinyMarginEnd"/>
+                            <Text text="Powered by Advanced AI Models" class="ai-badge"/>
+                        </HBox>
+                        <Button 
+                            text="Analyze" 
+                            type="Emphasized" 
+                            icon="sap-icon://search"
+                            enabled="{= ${view>/queryPanel/queryText}.length > 10 }"
+                            press="onAnalyzeQuery"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Processing Indicator -->
+                <VBox visible="{view>/queryPanel/processing}" class="loading-indicator sapUiMediumMarginBottom">
+                    <BusyIndicator size="2rem" class="sapUiSmallMarginBottom"/>
+                    <Text text="AI is analyzing your query and process data..."/>
+                    <Text text="This may take a few moments." class="sapUiSmallMarginTop"/>
+                </VBox>
+
+                <!-- Results -->
+                <VBox visible="{= ${view>/queryPanel/results} !== null &amp;&amp; !${view>/queryPanel/processing} }">
+                    <Title text="AI Analysis Results" level="H3" class="sapUiMediumMarginBottom"/>
+                    
+                    <!-- Recommendations List -->
+                    <List items="{view>/queryPanel/results/recommendations}" class="sapUiMediumMarginBottom">
+                        <CustomListItem>
+                            <VBox class="recommendation-card">
+                                <HBox justifyContent="SpaceBetween" alignItems="Center" class="recommendation-header">
+                                    <VBox>
+                                        <Text text="{view>title}" class="recommendation-title"/>
+                                        <Text text="{view>description}" class="sapUiSmallMarginTop"/>
+                                    </VBox>
+                                    <VBox alignItems="End">
+                                        <Text text="{view>priority}" class="recommendation-priority priority-{= ${view>priority}.toLowerCase() }"/>
+                                        <Text text="Confidence: {view>confidence}%" class="confidence-score sapUiTinyMarginTop"/>
+                                    </VBox>
+                                </HBox>
+                            </VBox>
+                        </CustomListItem>
+                    </List>
+
+                    <!-- Implementation Steps -->
+                    <VBox visible="{= ${view>/queryPanel/results/recommendations}.length > 0 }">
+                        <Title text="Implementation Steps" level="H4" class="sapUiSmallMarginBottom"/>
+                        <List items="{view>/queryPanel/results/recommendations/0/implementationSteps}">
+                            <StandardListItem title="{view>}" icon="sap-icon://step"/>
+                        </List>
+                    </VBox>
+                </VBox>
+
+            </VBox>
+        </content>
+
+        <buttons>
+            <Button text="Close" press="onAIQueryDialogClose"/>
+            <Button 
+                text="Implement Recommendations" 
+                type="Emphasized" 
+                visible="{= ${view>/queryPanel/results/recommendations}.length > 0 }"
+                press="onImplementRecommendations"/>
+        </buttons>
+    </Dialog>
+
+    <!-- Recommendation Details Dialog -->
+    <Dialog id="recommendationDialog" 
+            title="Recommendation Details" 
+            contentWidth="700px" 
+            contentHeight="600px"
+            visible="{view>/recommendations/visible}"
+            afterClose="onRecommendationDialogClose">
+        
+        <content>
+            <VBox class="sapUiMediumMargin" visible="{= ${view>/recommendations/selectedItem} !== null }">
+                
+                <!-- Header -->
+                <HBox justifyContent="SpaceBetween" alignItems="Center" class="sapUiMediumMarginBottom">
+                    <VBox>
+                        <Title text="{view>/recommendations/selectedItem/title}" level="H2"/>
+                        <Text text="{view>/recommendations/selectedItem/category}" class="sapUiSmallMarginTop"/>
+                    </VBox>
+                    <VBox alignItems="End">
+                        <Text text="{view>/recommendations/selectedItem/priority}" 
+                              class="recommendation-priority priority-{= ${view>/recommendations/selectedItem/priority}.toLowerCase() }"/>
+                        <Text text="Confidence: {view>/recommendations/selectedItem/confidenceScore}%" 
+                              class="confidence-score sapUiTinyMarginTop"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Description -->
+                <VBox class="sapUiMediumMarginBottom">
+                    <Title text="Description" level="H3" class="sapUiSmallMarginBottom"/>
+                    <Text text="{view>/recommendations/selectedItem/description}"/>
+                </VBox>
+
+                <!-- Business Impact -->
+                <HBox class="sapUiMediumMarginBottom">
+                    <VBox class="kpi-tile" width="33%">
+                        <Text text="{view>/recommendations/selectedItem/estimatedSavings}" class="kpi-value"/>
+                        <Text text="Estimated Savings" class="kpi-label"/>
+                    </VBox>
+                    <VBox class="kpi-tile" width="33%">
+                        <Text text="{view>/recommendations/selectedItem/expectedROI}%" class="kpi-value"/>
+                        <Text text="Expected ROI" class="kpi-label"/>
+                    </VBox>
+                    <VBox class="kpi-tile" width="33%">
+                        <Text text="{view>/recommendations/selectedItem/estimatedEffort}" class="kpi-value"/>
+                        <Text text="Implementation Effort" class="kpi-label"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Implementation Steps -->
+                <VBox class="sapUiMediumMarginBottom">
+                    <Title text="Step-by-Step Implementation Guide" level="H3" class="sapUiSmallMarginBottom"/>
+                    <List items="{view>/recommendations/selectedItem/implementationSteps}">
+                        <StandardListItem 
+                            title="Step {= ${view>stepNumber} || (${$index} + 1) }: {view>title || view>}"
+                            description="{view>description}"
+                            icon="sap-icon://step"
+                            iconInset="false"/>
+                    </List>
+                </VBox>
+
+            </VBox>
+        </content>
+
+        <buttons>
+            <Button text="Close" press="onRecommendationDialogClose"/>
+            <Button text="Mark as Implemented" type="Emphasized" press="onMarkImplemented"/>
+            <Button text="Provide Feedback" press="onProvideFeedback"/>
+        </buttons>
+    </Dialog>
+
+</mvc:View>

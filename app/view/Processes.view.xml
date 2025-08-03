@@ -1,0 +1,372 @@
+<mvc:View
+    controllerName="processadvisor.controller.Processes"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:suite="sap.suite.ui.commons">
+
+    <Page title="Process Management" showNavButton="false">
+        
+        <content>
+            <VBox class="sapUiMediumMargin">
+                
+                <!-- Filter and Search Bar -->
+                <Panel class="sapUiMediumMarginBottom">
+                    <content>
+                        <Toolbar class="sapUiMediumMargin">
+                            <SearchField 
+                                value="{view>/processFilters/searchText}"
+                                placeholder="Search processes..."
+                                width="300px"
+                                search="onSearch"
+                                class="sapUiMediumMarginEnd"/>
+                            
+                            <ComboBox 
+                                selectedKey="{view>/processFilters/processType}"
+                                placeholder="Process Type"
+                                width="200px"
+                                selectionChange="onFilterChange"
+                                class="sapUiSmallMarginEnd">
+                                <items>
+                                    <core:Item key="" text="All Types"/>
+                                    <core:Item key="PURCHASE_REQUISITION" text="Purchase Requisition"/>
+                                    <core:Item key="LEAVE_APPROVAL" text="Leave Approval"/>
+                                    <core:Item key="SALES_ORDER" text="Sales Order"/>
+                                    <core:Item key="INVOICE_PROCESSING" text="Invoice Processing"/>
+                                    <core:Item key="EXPENSE_CLAIM" text="Expense Claim"/>
+                                </items>
+                            </ComboBox>
+                            
+                            <ComboBox 
+                                selectedKey="{view>/processFilters/status}"
+                                placeholder="Status"
+                                width="150px"
+                                selectionChange="onFilterChange"
+                                class="sapUiSmallMarginEnd">
+                                <items>
+                                    <core:Item key="" text="All Status"/>
+                                    <core:Item key="IN_PROGRESS" text="In Progress"/>
+                                    <core:Item key="PENDING_APPROVAL" text="Pending Approval"/>
+                                    <core:Item key="COMPLETED" text="Completed"/>
+                                    <core:Item key="CANCELLED" text="Cancelled"/>
+                                </items>
+                            </ComboBox>
+                            
+                            <ComboBox 
+                                selectedKey="{view>/processFilters/department}"
+                                placeholder="Department"
+                                width="150px"
+                                selectionChange="onFilterChange"
+                                class="sapUiSmallMarginEnd">
+                                <items>
+                                    <core:Item key="" text="All Departments"/>
+                                    <core:Item key="Finance" text="Finance"/>
+                                    <core:Item key="HR" text="HR"/>
+                                    <core:Item key="Sales" text="Sales"/>
+                                    <core:Item key="IT" text="IT"/>
+                                    <core:Item key="Operations" text="Operations"/>
+                                </items>
+                            </ComboBox>
+                            
+                            <ToolbarSpacer/>
+                            
+                            <Button 
+                                text="Analyze Selected" 
+                                icon="sap-icon://ai"
+                                type="Emphasized"
+                                enabled="{= ${view>/selectedProcesses}.length > 0 }"
+                                press="onAnalyzeSelected"
+                                class="sapUiSmallMarginEnd"/>
+                            
+                            <Button 
+                                text="Export" 
+                                icon="sap-icon://download"
+                                press="onExportProcesses"
+                                class="sapUiSmallMarginEnd"/>
+                            
+                            <Button 
+                                text="Refresh" 
+                                icon="sap-icon://refresh"
+                                press="onRefresh"/>
+                        </Toolbar>
+                    </content>
+                </Panel>
+
+                <!-- Process Statistics -->
+                <Panel headerText="Process Statistics" class="sapUiMediumMarginBottom">
+                    <content>
+                        <HBox class="sapUiMediumMargin">
+                            <VBox class="kpi-tile" width="20%">
+                                <Text text="{view>/processStats/total}" class="kpi-value"/>
+                                <Text text="Total Processes" class="kpi-label"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="20%">
+                                <Text text="{view>/processStats/inProgress}" class="kpi-value"/>
+                                <Text text="In Progress" class="kpi-label"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="20%">
+                                <Text text="{view>/processStats/pendingApproval}" class="kpi-value"/>
+                                <Text text="Pending Approval" class="kpi-label"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="20%">
+                                <Text text="{view>/processStats/avgTime}" class="kpi-value"/>
+                                <Text text="Avg Time (min)" class="kpi-label"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="20%">
+                                <Text text="{view>/processStats/slaBreaches}" class="kpi-value"/>
+                                <Text text="SLA Breaches" class="kpi-label"/>
+                            </VBox>
+                        </HBox>
+                    </content>
+                </Panel>
+
+                <!-- Process Table -->
+                <Panel headerText="Process List">
+                    <content>
+                        <Table 
+                            items="{/ProcessLogs}"
+                            mode="MultiSelect"
+                            selectionChange="onSelectionChange"
+                            growing="true"
+                            growingThreshold="20"
+                            class="sapUiMediumMargin">
+                            
+                            <headerToolbar>
+                                <Toolbar>
+                                    <Title text="Processes ({= ${/ProcessLogs}.length })"/>
+                                    <ToolbarSpacer/>
+                                    <Text text="{= ${view>/selectedProcesses}.length } selected" 
+                                          visible="{= ${view>/selectedProcesses}.length > 0 }"/>
+                                </Toolbar>
+                            </headerToolbar>
+
+                            <columns>
+                                <Column width="12rem">
+                                    <Text text="Process ID"/>
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Type"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Status"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Department"/>
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Started"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Duration"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Progress"/>
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Business Value"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Actions"/>
+                                </Column>
+                            </columns>
+
+                            <items>
+                                <ColumnListItem press="onProcessPress">
+                                    <cells>
+                                        <VBox>
+                                            <Link text="{processInstanceId}" press="onProcessPress"/>
+                                            <Text text="{currentStep}" class="sapUiTinyText"/>
+                                        </VBox>
+                                        
+                                        <VBox>
+                                            <Text text="{processType}"/>
+                                            <Text text="Priority: {priority}" class="sapUiTinyText"/>
+                                        </VBox>
+                                        
+                                        <ObjectStatus 
+                                            text="{status}"
+                                            state="{= ${status} === 'COMPLETED' ? 'Success' : 
+                                                     ${status} === 'IN_PROGRESS' ? 'Warning' : 
+                                                     ${status} === 'PENDING_APPROVAL' ? 'Information' : 'Error' }"/>
+                                        
+                                        <VBox>
+                                            <Text text="{department}"/>
+                                            <Text text="{region}" class="sapUiTinyText"/>
+                                        </VBox>
+                                        
+                                        <VBox>
+                                            <Text text="{path: 'startedAt', type: 'sap.ui.model.odata.type.DateTimeOffset', 
+                                                        formatOptions: {style: 'short'}}"/>
+                                            <Text text="{assignedToName}" class="sapUiTinyText"/>
+                                        </VBox>
+                                        
+                                        <VBox>
+                                            <Text text="{processingTimeMinutes} min"/>
+                                            <Text text="Wait: {waitingTimeMinutes} min" class="sapUiTinyText"/>
+                                        </VBox>
+                                        
+                                        <VBox>
+                                            <ProgressIndicator 
+                                                percentValue="{= (${completedSteps} / ${totalSteps}) * 100 }"
+                                                displayValue="{completedSteps}/{totalSteps}"
+                                                width="100px"/>
+                                            <Text text="{manualInterventions} manual" class="sapUiTinyText"/>
+                                        </VBox>
+                                        
+                                        <VBox>
+                                            <Text text="${businessValue}"/>
+                                            <Text text="ROI Impact" class="sapUiTinyText"/>
+                                        </VBox>
+                                        
+                                        <HBox>
+                                            <Button 
+                                                icon="sap-icon://detail-view" 
+                                                type="Transparent"
+                                                tooltip="View Details"
+                                                press="onProcessPress"/>
+                                            <Button 
+                                                icon="sap-icon://ai" 
+                                                type="Transparent"
+                                                tooltip="Generate Recommendations"
+                                                press="onGenerateRecommendations"/>
+                                            <MenuButton 
+                                                icon="sap-icon://overflow"
+                                                type="Transparent"
+                                                tooltip="More Actions">
+                                                <menu>
+                                                    <Menu>
+                                                        <MenuItem text="Complete Process" icon="sap-icon://complete" press="onCompleteProcess"/>
+                                                        <MenuItem text="Cancel Process" icon="sap-icon://cancel" press="onCancelProcess"/>
+                                                        <MenuItem text="View Timeline" icon="sap-icon://timeline" press="onViewTimeline"/>
+                                                        <MenuItem text="Export Details" icon="sap-icon://download" press="onExportProcess"/>
+                                                    </Menu>
+                                                </menu>
+                                            </MenuButton>
+                                        </HBox>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </content>
+                </Panel>
+
+            </VBox>
+        </content>
+        
+    </Page>
+
+    <!-- Process Details Dialog -->
+    <Dialog id="processDetailsDialog" 
+            title="Process Details" 
+            contentWidth="800px" 
+            contentHeight="700px"
+            visible="{view>/processDetails/visible}"
+            afterClose="onProcessDetailsClose">
+        
+        <content>
+            <VBox class="sapUiMediumMargin" visible="{= ${view>/processDetails/selectedProcess} !== null }">
+                
+                <!-- Process Header -->
+                <f:Card class="sapUiMediumMarginBottom">
+                    <f:header>
+                        <f:Header title="{view>/processDetails/selectedProcess/processInstanceId}">
+                            <f:toolbar>
+                                <Toolbar>
+                                    <ToolbarSpacer/>
+                                    <ObjectStatus 
+                                        text="{view>/processDetails/selectedProcess/status}"
+                                        state="{= ${view>/processDetails/selectedProcess/status} === 'COMPLETED' ? 'Success' : 
+                                                 ${view>/processDetails/selectedProcess/status} === 'IN_PROGRESS' ? 'Warning' : 
+                                                 ${view>/processDetails/selectedProcess/status} === 'PENDING_APPROVAL' ? 'Information' : 'Error' }"/>
+                                </Toolbar>
+                            </f:toolbar>
+                        </f:Header>
+                    </f:header>
+                    <f:content>
+                        <VBox class="sapUiMediumMargin">
+                            <HBox class="sapUiSmallMarginBottom">
+                                <VBox width="25%">
+                                    <Label text="Process Type:"/>
+                                    <Text text="{view>/processDetails/selectedProcess/processType}"/>
+                                </VBox>
+                                <VBox width="25%">
+                                    <Label text="Department:"/>
+                                    <Text text="{view>/processDetails/selectedProcess/department}"/>
+                                </VBox>
+                                <VBox width="25%">
+                                    <Label text="Priority:"/>
+                                    <Text text="{view>/processDetails/selectedProcess/priority}"/>
+                                </VBox>
+                                <VBox width="25%">
+                                    <Label text="Business Value:"/>
+                                    <Text text="${view>/processDetails/selectedProcess/businessValue}"/>
+                                </VBox>
+                            </HBox>
+                            
+                            <HBox>
+                                <VBox width="25%">
+                                    <Label text="Started:"/>
+                                    <Text text="{path: 'view>/processDetails/selectedProcess/startedAt', 
+                                                type: 'sap.ui.model.odata.type.DateTimeOffset'}"/>
+                                </VBox>
+                                <VBox width="25%">
+                                    <Label text="Processing Time:"/>
+                                    <Text text="{view>/processDetails/selectedProcess/processingTimeMinutes} minutes"/>
+                                </VBox>
+                                <VBox width="25%">
+                                    <Label text="Current Step:"/>
+                                    <Text text="{view>/processDetails/selectedProcess/currentStep}"/>
+                                </VBox>
+                                <VBox width="25%">
+                                    <Label text="Progress:"/>
+                                    <ProgressIndicator 
+                                        percentValue="{= (${view>/processDetails/selectedProcess/completedSteps} / ${view>/processDetails/selectedProcess/totalSteps}) * 100 }"
+                                        displayValue="{view>/processDetails/selectedProcess/completedSteps}/{view>/processDetails/selectedProcess/totalSteps}"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <!-- Process Timeline -->
+                <Panel headerText="Process Timeline" class="sapUiMediumMarginBottom">
+                    <content>
+                        <VBox class="sapUiMediumMargin">
+                            <Text text="Step execution timeline will be displayed here"/>
+                            <!-- Timeline component would go here in a full implementation -->
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- Performance Metrics -->
+                <Panel headerText="Performance Metrics">
+                    <content>
+                        <HBox class="sapUiMediumMargin">
+                            <VBox class="kpi-tile" width="33%">
+                                <Text text="{view>/processDetails/selectedProcess/processingTimeMinutes}" class="kpi-value"/>
+                                <Text text="Processing Time (min)" class="kpi-label"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="33%">
+                                <Text text="{view>/processDetails/selectedProcess/waitingTimeMinutes}" class="kpi-value"/>
+                                <Text text="Waiting Time (min)" class="kpi-label"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="33%">
+                                <Text text="{view>/processDetails/selectedProcess/manualInterventions}" class="kpi-value"/>
+                                <Text text="Manual Interventions" class="kpi-label"/>
+                            </VBox>
+                        </HBox>
+                    </content>
+                </Panel>
+
+            </VBox>
+        </content>
+
+        <buttons>
+            <Button text="Close" press="onProcessDetailsClose"/>
+            <Button text="Generate Recommendations" type="Emphasized" press="onGenerateRecommendationsFromDetails"/>
+            <Button text="Export" press="onExportProcessDetails"/>
+        </buttons>
+    </Dialog>
+
+</mvc:View>

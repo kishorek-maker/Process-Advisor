@@ -1,0 +1,110 @@
+{
+    "_version": "1.58.0",
+    "sap.app": {
+        "id": "processadvisor",
+        "type": "application",
+        "title": "SAP Process Advisor",
+        "description": "Intelligent Process Analysis and Optimization Tool",
+        "applicationVersion": {
+            "version": "1.0.0"
+        },
+        "dataSources": {
+            "mainService": {
+                "uri": "http://localhost:4008/process-advisor/",
+                "type": "OData",
+                "settings": {
+                    "annotations": [],
+                    "localUri": "localService/metadata.xml",
+                    "odataVersion": "2.0"
+                }
+            }
+        }
+    },
+    "sap.ui": {
+        "technology": "UI5",
+        "icons": {
+            "icon": "sap-icon://process"
+        },
+        "deviceTypes": {
+            "desktop": true,
+            "tablet": true,
+            "phone": true
+        }
+    },
+    "sap.ui5": {
+        "dependencies": {
+            "minUI5Version": "1.60.0",
+            "libs": {
+                "sap.ui.core": {},
+                "sap.m": {},
+                "sap.suite.ui.commons": {}
+            }
+        },
+        "models": {
+            "": {
+                "dataSource": "mainService",
+                "type": "sap.ui.model.odata.v2.ODataModel",
+                "settings": {
+                    "defaultOperationMode": "Server",
+                    "defaultBindingMode": "TwoWay",
+                    "defaultCountMode": "Request"
+                }
+            }
+        },
+        "routing": {
+            "config": {
+                "routerClass": "sap.m.routing.Router",
+                "viewType": "XML",
+                "async": true,
+                "viewPath": "processadvisor.view",
+                "controlAggregation": "pages",
+                "controlId": "app",
+                "clearControlAggregation": false
+            },
+            "routes": [
+                {
+                    "name": "dashboard",
+                    "pattern": "",
+                    "target": ["dashboard"]
+                },
+                {
+                    "name": "processes",
+                    "pattern": "processes",
+                    "target": ["processes"]
+                },
+                {
+                    "name": "recommendations",
+                    "pattern": "recommendations",
+                    "target": ["recommendations"]
+                },
+                {
+                    "name": "analytics",
+                    "pattern": "analytics",
+                    "target": ["analytics"]
+                }
+            ],
+            "targets": {
+                "dashboard": {
+                    "viewType": "XML",
+                    "viewId": "dashboard",
+                    "viewName": "Dashboard"
+                },
+                "processes": {
+                    "viewType": "XML",
+                    "viewId": "processes",
+                    "viewName": "Processes"
+                },
+                "recommendations": {
+                    "viewType": "XML",
+                    "viewId": "recommendations",
+                    "viewName": "Recommendations"
+                },
+                "analytics": {
+                    "viewType": "XML",
+                    "viewId": "analytics",
+                    "viewName": "Analytics"
+                }
+            }
+        }
+    }
+}

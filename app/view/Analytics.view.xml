@@ -1,0 +1,328 @@
+<mvc:View
+    controllerName="processadvisor.controller.Analytics"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:suite="sap.suite.ui.commons"
+    xmlns:viz="sap.viz">
+
+    <Page title="Advanced Analytics" showNavButton="false">
+        
+        <content>
+            <VBox class="sapUiMediumMargin">
+                
+                <!-- Analytics Controls -->
+                <Panel class="sapUiMediumMarginBottom">
+                    <content>
+                        <Toolbar class="sapUiMediumMargin">
+                            <ComboBox 
+                                selectedKey="{view>/analyticsFilters/timeRange}"
+                                width="150px"
+                                selectionChange="onTimeRangeChange"
+                                class="sapUiSmallMarginEnd">
+                                <items>
+                                    <core:Item key="last_7_days" text="Last 7 Days"/>
+                                    <core:Item key="last_30_days" text="Last 30 Days"/>
+                                    <core:Item key="last_quarter" text="Last Quarter"/>
+                                    <core:Item key="last_year" text="Last Year"/>
+                                    <core:Item key="custom" text="Custom Range"/>
+                                </items>
+                            </ComboBox>
+                            
+                            <ComboBox 
+                                selectedKey="{view>/analyticsFilters/department}"
+                                placeholder="All Departments"
+                                width="150px"
+                                selectionChange="onDepartmentChange"
+                                class="sapUiSmallMarginEnd">
+                                <items>
+                                    <core:Item key="" text="All Departments"/>
+                                    <core:Item key="Finance" text="Finance"/>
+                                    <core:Item key="HR" text="HR"/>
+                                    <core:Item key="Sales" text="Sales"/>
+                                    <core:Item key="IT" text="IT"/>
+                                    <core:Item key="Operations" text="Operations"/>
+                                </items>
+                            </ComboBox>
+                            
+                            <ComboBox 
+                                selectedKey="{view>/analyticsFilters/processType}"
+                                placeholder="All Process Types"
+                                width="200px"
+                                selectionChange="onProcessTypeChange"
+                                class="sapUiSmallMarginEnd">
+                                <items>
+                                    <core:Item key="" text="All Process Types"/>
+                                    <core:Item key="PURCHASE_REQUISITION" text="Purchase Requisition"/>
+                                    <core:Item key="LEAVE_APPROVAL" text="Leave Approval"/>
+                                    <core:Item key="SALES_ORDER" text="Sales Order"/>
+                                    <core:Item key="INVOICE_PROCESSING" text="Invoice Processing"/>
+                                    <core:Item key="EXPENSE_CLAIM" text="Expense Claim"/>
+                                </items>
+                            </ComboBox>
+                            
+                            <ToolbarSpacer/>
+                            
+                            <Button 
+                                text="AI Insights" 
+                                icon="sap-icon://ai"
+                                type="Emphasized"
+                                press="onGenerateAIInsights"
+                                class="sapUiSmallMarginEnd"/>
+                            
+                            <Button 
+                                text="Export Report" 
+                                icon="sap-icon://download"
+                                press="onExportReport"
+                                class="sapUiSmallMarginEnd"/>
+                            
+                            <Button 
+                                text="Refresh" 
+                                icon="sap-icon://refresh"
+                                press="onRefresh"/>
+                        </Toolbar>
+                    </content>
+                </Panel>
+
+                <!-- Executive Summary -->
+                <Panel headerText="Executive Summary" class="sapUiMediumMarginBottom">
+                    <content>
+                        <HBox class="sapUiMediumMargin">
+                            <VBox class="kpi-tile" width="14.28%">
+                                <Text text="{view>/analyticsData/summary/totalProcesses}" class="kpi-value"/>
+                                <Text text="Total Processes" class="kpi-label"/>
+                                <core:Icon src="sap-icon://process" size="1.5rem" color="#0070f2" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="14.28%">
+                                <Text text="{view>/analyticsData/summary/avgCycleTime}" class="kpi-value"/>
+                                <Text text="Avg Cycle Time (hrs)" class="kpi-label"/>
+                                <core:Icon src="sap-icon://time-entry-request" size="1.5rem" color="#2e7d32" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="14.28%">
+                                <Text text="{view>/analyticsData/summary/slaCompliance}%" class="kpi-value"/>
+                                <Text text="SLA Compliance" class="kpi-label"/>
+                                <core:Icon src="sap-icon://quality-issue" size="1.5rem" color="#1976d2" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="14.28%">
+                                <Text text="{view>/analyticsData/summary/automationRate}%" class="kpi-value"/>
+                                <Text text="Automation Rate" class="kpi-label"/>
+                                <core:Icon src="sap-icon://robot" size="1.5rem" color="#7b1fa2" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="14.28%">
+                                <Text text="${view>/analyticsData/summary/costSavings}" class="kpi-value"/>
+                                <Text text="Cost Savings" class="kpi-label"/>
+                                <core:Icon src="sap-icon://money-bills" size="1.5rem" color="#ef6c00" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="14.28%">
+                                <Text text="{view>/analyticsData/summary/errorRate}%" class="kpi-value"/>
+                                <Text text="Error Rate" class="kpi-label"/>
+                                <core:Icon src="sap-icon://error" size="1.5rem" color="#c62828" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            <VBox class="kpi-tile" width="14.28%">
+                                <Text text="{view>/analyticsData/summary/improvementOpportunities}" class="kpi-value"/>
+                                <Text text="Improvement Opportunities" class="kpi-label"/>
+                                <core:Icon src="sap-icon://lightbulb" size="1.5rem" color="#ff9800" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                        </HBox>
+                    </content>
+                </Panel>
+
+                <!-- Charts Row 1 -->
+                <HBox class="sapUiMediumMarginBottom">
+                    
+                    <!-- Process Volume Trends -->
+                    <Panel headerText="Process Volume Trends" width="50%" class="sapUiSmallMarginEnd">
+                        <content>
+                            <VBox class="chart-container">
+                                <Text text="Process volume over time showing trends and patterns" class="sapUiMediumMargin"/>
+                                <!-- Chart placeholder - in real implementation, use sap.viz charts -->
+                                <VBox class="sapUiMediumMargin" height="300px" alignItems="Center" justifyContent="Center">
+                                    <core:Icon src="sap-icon://line-charts" size="3rem" color="#666"/>
+                                    <Text text="Line Chart: Process Volume Trends" class="sapUiSmallMarginTop"/>
+                                    <Text text="Interactive chart showing daily/weekly/monthly process volumes" class="sapUiTinyText"/>
+                                </VBox>
+                            </VBox>
+                        </content>
+                    </Panel>
+
+                    <!-- Performance Distribution -->
+                    <Panel headerText="Performance Distribution" width="50%" class="sapUiSmallMarginBegin">
+                        <content>
+                            <VBox class="chart-container">
+                                <Text text="Distribution of process performance across departments" class="sapUiMediumMargin"/>
+                                <VBox class="sapUiMediumMargin" height="300px" alignItems="Center" justifyContent="Center">
+                                    <core:Icon src="sap-icon://donut-chart" size="3rem" color="#666"/>
+                                    <Text text="Donut Chart: Performance by Department" class="sapUiSmallMarginTop"/>
+                                    <Text text="Shows relative performance across different departments" class="sapUiTinyText"/>
+                                </VBox>
+                            </VBox>
+                        </content>
+                    </Panel>
+
+                </HBox>
+
+                <!-- Charts Row 2 -->
+                <HBox class="sapUiMediumMarginBottom">
+                    
+                    <!-- Bottleneck Analysis -->
+                    <Panel headerText="Bottleneck Analysis" width="50%" class="sapUiSmallMarginEnd">
+                        <content>
+                            <VBox class="chart-container">
+                                <Text text="Identification of process bottlenecks and delay points" class="sapUiMediumMargin"/>
+                                <List items="{view>/analyticsData/bottlenecks}" class="sapUiMediumMargin">
+                                    <StandardListItem 
+                                        title="{view>step}"
+                                        description="Avg Delay: {view>avgDelay} minutes"
+                                        info="{view>frequency} occurrences"
+                                        infoState="Warning"
+                                        icon="sap-icon://warning"/>
+                                </List>
+                            </VBox>
+                        </content>
+                    </Panel>
+
+                    <!-- ROI Analysis -->
+                    <Panel headerText="ROI Analysis" width="50%" class="sapUiSmallMarginBegin">
+                        <content>
+                            <VBox class="chart-container">
+                                <Text text="Return on Investment from process improvements" class="sapUiMediumMargin"/>
+                                <VBox class="sapUiMediumMargin" height="300px" alignItems="Center" justifyContent="Center">
+                                    <core:Icon src="sap-icon://bar-chart" size="3rem" color="#666"/>
+                                    <Text text="Bar Chart: ROI by Improvement Type" class="sapUiSmallMarginTop"/>
+                                    <Text text="Shows expected vs actual ROI from implemented recommendations" class="sapUiTinyText"/>
+                                </VBox>
+                            </VBox>
+                        </content>
+                    </Panel>
+
+                </HBox>
+
+                <!-- AI Insights Panel -->
+                <Panel headerText="AI-Generated Insights" class="sapUiMediumMarginBottom">
+                    <headerToolbar>
+                        <Toolbar>
+                            <Title text="AI-Generated Insights"/>
+                            <ToolbarSpacer/>
+                            <core:Icon src="sap-icon://ai" size="1.5rem" color="#667eea"/>
+                        </Toolbar>
+                    </headerToolbar>
+                    <content>
+                        <VBox class="sapUiMediumMargin">
+                            
+                            <!-- No Insights Message -->
+                            <VBox visible="{= ${view>/analyticsData/aiInsights}.length === 0 }" 
+                                  alignItems="Center" 
+                                  class="sapUiLargeMargin">
+                                <core:Icon src="sap-icon://ai" size="3rem" color="#667eea" class="sapUiMediumMarginBottom"/>
+                                <Title text="Generate AI Insights" level="H3" class="sapUiSmallMarginBottom"/>
+                                <Text text="Let AI analyze your process data and provide intelligent insights and recommendations." 
+                                      textAlign="Center" 
+                                      class="sapUiMediumMarginBottom"/>
+                                <Button text="Generate AI Insights" 
+                                        icon="sap-icon://ai" 
+                                        type="Emphasized" 
+                                        press="onGenerateAIInsights"/>
+                            </VBox>
+
+                            <!-- AI Insights List -->
+                            <List items="{view>/analyticsData/aiInsights}" 
+                                  visible="{= ${view>/analyticsData/aiInsights}.length > 0 }">
+                                <CustomListItem>
+                                    <VBox class="recommendation-card" width="100%">
+                                        <HBox justifyContent="SpaceBetween" alignItems="Center" class="recommendation-header">
+                                            <VBox width="80%">
+                                                <Text text="{view>title}" class="recommendation-title"/>
+                                                <Text text="{view>insight}" class="sapUiSmallMarginTop"/>
+                                                <HBox alignItems="Center" class="sapUiSmallMarginTop">
+                                                    <Text text="Impact: {view>impact}" class="sapUiTinyText sapUiMediumMarginEnd"/>
+                                                    <Text text="Data Points: {view>dataPoints}" class="sapUiTinyText"/>
+                                                </HBox>
+                                            </VBox>
+                                            <VBox alignItems="End" width="20%">
+                                                <Text text="Confidence: {view>confidence}%" class="confidence-score"/>
+                                                <Text text="{view>category}" class="sapUiTinyText sapUiTinyMarginTop"/>
+                                            </VBox>
+                                        </HBox>
+                                    </VBox>
+                                </CustomListItem>
+                            </List>
+
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- Detailed Analytics Table -->
+                <Panel headerText="Detailed Process Analytics">
+                    <content>
+                        <Table 
+                            items="{view>/analyticsData/processDetails}"
+                            growing="true"
+                            growingThreshold="20"
+                            class="sapUiMediumMargin">
+                            
+                            <headerToolbar>
+                                <Toolbar>
+                                    <Title text="Process Performance Details"/>
+                                    <ToolbarSpacer/>
+                                    <Button text="Drill Down" icon="sap-icon://drill-down" press="onDrillDown"/>
+                                </Toolbar>
+                            </headerToolbar>
+
+                            <columns>
+                                <Column width="12rem">
+                                    <Text text="Process Type"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Department"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Volume"/>
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Avg Cycle Time"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="SLA Compliance"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Error Rate"/>
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Cost per Process"/>
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Trend"/>
+                                </Column>
+                            </columns>
+
+                            <items>
+                                <ColumnListItem press="onProcessDetailPress">
+                                    <cells>
+                                        <Text text="{view>processType}"/>
+                                        <Text text="{view>department}"/>
+                                        <Text text="{view>volume}"/>
+                                        <Text text="{view>avgCycleTime} hrs"/>
+                                        <ObjectStatus 
+                                            text="{view>slaCompliance}%"
+                                            state="{= ${view>slaCompliance} >= 95 ? 'Success' : 
+                                                     ${view>slaCompliance} >= 80 ? 'Warning' : 'Error' }"/>
+                                        <Text text="{view>errorRate}%"/>
+                                        <Text text="${view>costPerProcess}"/>
+                                        <core:Icon 
+                                            src="{= ${view>trend} === 'up' ? 'sap-icon://trend-up' : 
+                                                   ${view>trend} === 'down' ? 'sap-icon://trend-down' : 'sap-icon://horizontal-grip' }"
+                                            color="{= ${view>trend} === 'up' ? '#2e7d32' : 
+                                                     ${view>trend} === 'down' ? '#c62828' : '#666' }"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </content>
+                </Panel>
+
+            </VBox>
+        </content>
+        
+    </Page>
+
+</mvc:View>

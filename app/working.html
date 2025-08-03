@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP Process Advisor</title>
+    
+    <!-- SAP UI5 Resources -->
+    <script id="sap-ui-bootstrap"
+        src="https://ui5.sap.com/resources/sap-ui-core.js"
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-libs="sap.m,sap.ui.core"
+        data-sap-ui-compatVersion="edge"
+        data-sap-ui-async="true">
+    </script>
+    
+    <style>
+        .process-advisor-header {
+            background: linear-gradient(135deg, #0070f2 0%, #005cb9 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .kpi-tile {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin: 0.5rem;
+        }
+        
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0070f2;
+            margin-bottom: 0.5rem;
+        }
+        
+        .kpi-label {
+            font-size: 0.875rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+    </style>
+    
+    <script>
+        sap.ui.getCore().attachInit(function() {
+            sap.ui.require([
+                "sap/m/App",
+                "sap/m/Page",
+                "sap/m/Shell",
+                "sap/m/Bar",
+                "sap/m/Title",
+                "sap/m/Button",
+                "sap/m/VBox",
+                "sap/m/HBox",
+                "sap/m/Text",
+                "sap/m/SegmentedButton",
+                "sap/m/SegmentedButtonItem",
+                "sap/m/Toolbar",
+                "sap/m/ToolbarSpacer",
+                "sap/ui/core/Icon",
+                "sap/m/MessageToast"
+            ], function(App, Page, Shell, Bar, Title, Button, VBox, HBox, Text, SegmentedButton, SegmentedButtonItem, Toolbar, ToolbarSpacer, Icon, MessageToast) {
+                
+                // Create KPI tiles
+                var oKPIBox = new HBox({
+                    justifyContent: "SpaceAround",
+                    items: [
+                        new VBox({
+                            class: "kpi-tile",
+                            items: [
+                                new Text({ text: "156", class: "kpi-value" }),
+                                new Text({ text: "Total Processes", class: "kpi-label" })
+                            ]
+                        }),
+                        new VBox({
+                            class: "kpi-tile", 
+                            items: [
+                                new Text({ text: "89%", class: "kpi-value" }),
+                                new Text({ text: "SLA Compliance", class: "kpi-label" })
+                            ]
+                        }),
+                        new VBox({
+                            class: "kpi-tile",
+                            items: [
+                                new Text({ text: "23", class: "kpi-value" }),
+                                new Text({ text: "Active Recommendations", class: "kpi-label" })
+                            ]
+                        }),
+                        new VBox({
+                            class: "kpi-tile",
+                            items: [
+                                new Text({ text: "67%", class: "kpi-value" }),
+                                new Text({ text: "Automation Rate", class: "kpi-label" })
+                            ]
+                        })
+                    ]
+                });
+                
+                // Create navigation
+                var oNavigation = new SegmentedButton({
+                    selectedKey: "dashboard",
+                    items: [
+                        new SegmentedButtonItem({ key: "dashboard", text: "Dashboard", icon: "sap-icon://business-objects-experience" }),
+                        new SegmentedButtonItem({ key: "processes", text: "Processes", icon: "sap-icon://process" }),
+                        new SegmentedButtonItem({ key: "recommendations", text: "Recommendations", icon: "sap-icon://lightbulb" }),
+                        new SegmentedButtonItem({ key: "analytics", text: "Analytics", icon: "sap-icon://line-charts" })
+                    ],
+                    selectionChange: function(oEvent) {
+                        var sKey = oEvent.getParameter("item").getKey();
+                        MessageToast.show("Navigating to " + sKey);
+                    }
+                });
+                
+                // Create AI button
+                var oAIButton = new Button({
+                    text: "Ask AI Assistant",
+                    icon: "sap-icon://ai",
+                    type: "Emphasized",
+                    press: function() {
+                        MessageToast.show("AI Assistant activated!");
+                    }
+                });
+                
+                // Create main page
+                var oPage = new Page({
+                    customHeader: new Bar({
+                        class: "process-advisor-header",
+                        contentLeft: [
+                            new HBox({
+                                alignItems: "Center",
+                                items: [
+                                    new Icon({ src: "sap-icon://process", size: "2rem", color: "white" }).addStyleClass("sapUiMediumMarginEnd"),
+                                    new VBox({
+                                        items: [
+                                            new Title({ text: "SAP Process Advisor", level: "H1" }).addStyleClass("sapUiNoMargin"),
+                                            new Text({ text: "Intelligent Process Analysis & Optimization" }).addStyleClass("sapUiNoMargin")
+                                        ]
+                                    })
+                                ]
+                            })
+                        ],
+                        contentRight: [
+                            new Button({ icon: "sap-icon://question-mark", type: "Transparent", tooltip: "Help" }),
+                            new Button({ icon: "sap-icon://settings", type: "Transparent", tooltip: "Settings" }),
+                            new Button({ text: "Process Analyst", icon: "sap-icon://person-placeholder", type: "Transparent" })
+                        ]
+                    }),
+                    subHeader: new Toolbar({
+                        content: [
+                            new ToolbarSpacer(),
+                            oNavigation,
+                            new ToolbarSpacer(),
+                            oAIButton
+                        ]
+                    }),
+                    content: [
+                        new VBox({
+                            class: "sapUiMediumMargin",
+                            items: [
+                                new Title({ text: "Process Performance Dashboard", level: "H2" }).addStyleClass("sapUiMediumMarginBottom"),
+                                oKPIBox,
+                                new VBox({
+                                    class: "sapUiLargeMarginTop",
+                                    items: [
+                                        new Title({ text: "Recent Activity", level: "H3" }).addStyleClass("sapUiMediumMarginBottom"),
+                                        new Text({ text: "✅ Purchase Order Process - Completed (2 min ago)" }).addStyleClass("sapUiSmallMarginBottom"),
+                                        new Text({ text: "🔄 Leave Approval Process - In Progress (5 min ago)" }).addStyleClass("sapUiSmallMarginBottom"),
+                                        new Text({ text: "💡 New recommendation: Automate invoice approval workflow" }).addStyleClass("sapUiSmallMarginBottom"),
+                                        new Text({ text: "📊 Weekly analytics report generated" }).addStyleClass("sapUiSmallMarginBottom")
+                                    ]
+                                })
+                            ]
+                        })
+                    ]
+                });
+                
+                // Create app
+                var oApp = new App({
+                    pages: [oPage]
+                });
+                
+                // Create shell
+                var oShell = new Shell({
+                    app: oApp
+                });
+                
+                oShell.placeAt("content");
+            });
+        });
+    </script>
+</head>
+<body class="sapUiBody" id="content">
+    <div>Loading SAP Process Advisor...</div>
+</body>
+</html>

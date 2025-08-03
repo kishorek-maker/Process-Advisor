@@ -1,0 +1,17 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+    
+    <App>
+        <Page title="{view>/title}">
+            <content>
+                <VBox class="sapUiMediumMargin">
+                    <Title text="{view>/title}" level="H1" class="sapUiMediumMarginBottom"/>
+                    <Text text="{view>/message}" class="sapUiMediumMarginBottom"/>
+                    <Button text="Test Button" type="Emphasized" press="onTestPress"/>
+                </VBox>
+            </content>
+        </Page>
+    </App>
+    
+</mvc:View>

@@ -1,0 +1,6 @@
+ID,processInstanceId,processTemplate_ID,processType,status,startedAt,completedAt,currentStep,totalSteps,completedSteps,processingTimeMinutes,waitingTimeMinutes,approvalTimeMinutes,manualInterventions,businessValue,priority,department,region,processData,stepHistory,errorCount,lastError,assignedTo_ID
+1,PR-2024-001,1,PURCHASE_REQUISITION,COMPLETED,2024-01-15T09:00:00Z,2024-01-15T14:30:00Z,Purchase Order Creation,5,5,330,180,120,2,5000.00,HIGH,Finance,North America,{},{},,0,,2
+2,LR-2024-001,2,LEAVE_APPROVAL,COMPLETED,2024-01-16T08:30:00Z,2024-01-16T10:45:00Z,Calendar Update,5,5,135,45,60,1,0,MEDIUM,HR,Europe,{},{},,0,,4
+3,SO-2024-001,3,SALES_ORDER,IN_PROGRESS,2024-01-17T10:00:00Z,,Credit Check,7,3,180,90,0,1,25000.00,HIGH,Sales,Asia Pacific,{},{},,0,,5
+4,IP-2024-001,4,INVOICE_PROCESSING,PENDING_APPROVAL,2024-01-18T11:00:00Z,,Approval Workflow,6,4,240,150,0,3,8500.00,MEDIUM,Finance,North America,{},{},,1,Vendor information mismatch,2
+5,EC-2024-001,5,EXPENSE_CLAIM,COMPLETED,2024-01-19T09:15:00Z,2024-01-19T12:30:00Z,Reimbursement,6,6,195,60,90,2,450.00,LOW,Sales,Europe,{},{},,0,,4

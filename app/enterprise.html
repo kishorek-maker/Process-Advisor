@@ -1,0 +1,3492 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP Process Advisor - Enterprise Edition</title>
+    
+    <!-- SAP UI5 Resources -->
+    <script id="sap-ui-bootstrap"
+        src="https://ui5.sap.com/resources/sap-ui-core.js"
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-libs="sap.m,sap.ui.core,sap.suite.ui.commons,sap.viz"
+        data-sap-ui-compatVersion="edge"
+        data-sap-ui-async="true">
+    </script>
+    
+    <!-- Chart.js for enterprise charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    
+    <style>
+        /* SAP Fiori 3.0 Professional Styling */
+        :root {
+            --sap-primary: #0070f2;
+            --sap-primary-dark: #005cb9;
+            --sap-success: #30914c;
+            --sap-warning: #e76500;
+            --sap-error: #bb0000;
+            --sap-neutral: #6a6d70;
+            --sap-background: #f7f7f7;
+            --sap-surface: #ffffff;
+            --sap-border: #d9d9d9;
+            --sap-text-primary: #32363a;
+            --sap-text-secondary: #6a6d70;
+            --sap-shadow: 0 0 0.125rem rgba(0, 0, 0, 0.1), 0 0.125rem 0.5rem rgba(0, 0, 0, 0.1);
+            --sap-shadow-hover: 0 0 0.125rem rgba(0, 0, 0, 0.15), 0 0.25rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        body {
+            font-family: "72", "72full", Arial, Helvetica, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--sap-background);
+            color: var(--sap-text-primary);
+        }
+        
+        .sap-header {
+            background: linear-gradient(90deg, var(--sap-primary) 0%, var(--sap-primary-dark) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--sap-shadow);
+            position: relative;
+            z-index: 1000;
+        }
+        
+        .sap-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .sap-header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .sap-logo {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .sap-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .sap-subtitle {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin: 0.25rem 0 0 0;
+        }
+        
+        .sap-header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .sap-header-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .sap-header-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .sap-navigation {
+            background: var(--sap-surface);
+            border-bottom: 1px solid var(--sap-border);
+            padding: 1rem 2rem;
+            box-shadow: var(--sap-shadow);
+        }
+        
+        .sap-nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .sap-nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .sap-nav-tab {
+            padding: 0.75rem 1.5rem;
+            border: 1px solid var(--sap-border);
+            background: var(--sap-surface);
+            color: var(--sap-text-primary);
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            position: relative;
+        }
+        
+        .sap-nav-tab:hover {
+            background: #f0f0f0;
+            border-color: var(--sap-primary);
+        }
+        
+        .sap-nav-tab.active {
+            background: var(--sap-primary);
+            color: white;
+            border-color: var(--sap-primary);
+        }
+
+        .sap-notification-badge {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #ff4444;
+            border-radius: 50%;
+            margin-left: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .sap-ai-btn {
+            background: var(--sap-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: var(--sap-shadow);
+        }
+        
+        .sap-ai-btn:hover {
+            background: var(--sap-primary-dark);
+            box-shadow: var(--sap-shadow-hover);
+            transform: translateY(-1px);
+        }
+        
+        .sap-main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: calc(100vh - 200px);
+        }
+        
+        .sap-section {
+            background: var(--sap-surface);
+            border-radius: 0.5rem;
+            box-shadow: var(--sap-shadow);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .sap-section-header {
+            background: #f8f9fa;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--sap-border);
+        }
+        
+        .sap-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--sap-text-primary);
+        }
+        
+        .sap-section-content {
+            padding: 2rem;
+        }
+        
+        .sap-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .sap-kpi-card {
+            background: var(--sap-surface);
+            border: 1px solid var(--sap-border);
+            border-radius: 0.5rem;
+            padding: 2rem;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sap-kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--sap-primary);
+        }
+        
+        .sap-kpi-card:hover {
+            box-shadow: var(--sap-shadow-hover);
+            transform: translateY(-2px);
+        }
+        
+        .sap-kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--sap-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+        
+        .sap-kpi-label {
+            font-size: 0.875rem;
+            color: var(--sap-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+        
+        .sap-kpi-trend {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            display: inline-block;
+        }
+        
+        .trend-positive {
+            background: rgba(48, 145, 76, 0.1);
+            color: var(--sap-success);
+        }
+        
+        .trend-negative {
+            background: rgba(187, 0, 0, 0.1);
+            color: var(--sap-error);
+        }
+        
+        .sap-ai-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .sap-ai-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0 0 1rem 0;
+        }
+        
+        .sap-ai-description {
+            margin: 0 0 1.5rem 0;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        
+        .sap-query-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 1rem;
+        }
+        
+        .sap-query-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .sap-query-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .sap-query-btn:hover {
+            background: #f8f9fa;
+            transform: translateY(-1px);
+        }
+        
+        .sap-query-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .sap-chart-container {
+            height: 400px;
+            position: relative;
+            margin: 1rem 0;
+        }
+        
+        .sap-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .sap-table th,
+        .sap-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--sap-border);
+        }
+        
+        .sap-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: var(--sap-text-primary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .sap-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .sap-status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-completed {
+            background: rgba(48, 145, 76, 0.1);
+            color: var(--sap-success);
+        }
+        
+        .status-inprogress {
+            background: rgba(0, 112, 242, 0.1);
+            color: var(--sap-primary);
+        }
+        
+        .status-pending {
+            background: rgba(231, 101, 0, 0.1);
+            color: var(--sap-warning);
+        }
+        
+        .sap-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--sap-border);
+            background: var(--sap-surface);
+            color: var(--sap-text-primary);
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            margin-right: 0.5rem;
+        }
+        
+        .sap-btn:hover {
+            background: #f0f0f0;
+            border-color: var(--sap-primary);
+        }
+        
+        .sap-btn-primary {
+            background: var(--sap-primary);
+            color: white;
+            border-color: var(--sap-primary);
+        }
+        
+        .sap-btn-primary:hover {
+            background: var(--sap-primary-dark);
+        }
+        
+        .sap-recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .sap-recommendation-card {
+            background: var(--sap-surface);
+            border: 1px solid var(--sap-border);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .sap-recommendation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--sap-success);
+        }
+        
+        .sap-recommendation-card:hover {
+            box-shadow: var(--sap-shadow-hover);
+            transform: translateY(-2px);
+        }
+        
+        .sap-rec-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--sap-text-primary);
+            margin: 0 0 0.75rem 0;
+        }
+        
+        .sap-rec-description {
+            color: var(--sap-text-secondary);
+            line-height: 1.5;
+            margin: 0 0 1rem 0;
+        }
+        
+        .sap-rec-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .sap-priority-high {
+            color: var(--sap-error);
+            font-weight: 600;
+        }
+        
+        .sap-priority-medium {
+            color: var(--sap-warning);
+            font-weight: 600;
+        }
+        
+        .sap-priority-low {
+            color: var(--sap-success);
+            font-weight: 600;
+        }
+        
+        .sap-confidence {
+            background: rgba(0, 112, 242, 0.1);
+            color: var(--sap-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+        
+        .sap-rec-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .visible {
+            display: block !important;
+        }
+        
+        .sap-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: var(--sap-text-secondary);
+        }
+        
+        .sap-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--sap-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        .sap-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        
+        .sap-modal-content {
+            background: var(--sap-surface);
+            border-radius: 0.5rem;
+            box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .sap-modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--sap-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .sap-modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .sap-modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--sap-text-secondary);
+        }
+        
+        .sap-modal-body {
+            padding: 2rem;
+        }
+        
+        .sap-modal-footer {
+            padding: 1rem 2rem;
+            border-top: 1px solid var(--sap-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <!-- Header -->
+        <div class="sap-header">
+            <div class="sap-header-content">
+                <div class="sap-header-left">
+                    <div class="sap-logo">SAP</div>
+                    <div>
+                        <h1 class="sap-title">Process Advisor</h1>
+                        <p class="sap-subtitle">Intelligent Process Analysis and Optimization Platform</p>
+                    </div>
+                </div>
+                <div class="sap-header-right">
+                    <button class="sap-header-btn" onclick="openHelpModal()" title="Help & Documentation">?</button>
+                    <button class="sap-header-btn" onclick="openSettingsModal()" title="Settings">⚙</button>
+                    <button class="sap-header-btn" onclick="openUserModal()" title="User Profile">👤</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="sap-navigation">
+            <div class="sap-nav-content">
+                <div class="sap-nav-tabs">
+                    <div class="sap-nav-tab active" onclick="switchTab('dashboard')">Dashboard</div>
+                    <div class="sap-nav-tab" onclick="switchTab('processes')">Processes</div>
+                    <div class="sap-nav-tab" onclick="switchTab('recommendations')">
+                        Recommendations
+                        <span id="recommendations-badge" class="sap-notification-badge" style="display: none;">●</span>
+                    </div>
+                    <div class="sap-nav-tab" onclick="switchTab('analytics')">Analytics</div>
+                </div>
+                <button class="sap-ai-btn" onclick="exportProcessReport()">
+                    <span style="margin-right: 0.5rem;">📊</span>Export Report
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="sap-main-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-content" class="tab-content">
+                <!-- AI Query Panel -->
+                <div class="sap-ai-panel">
+                    <h2 class="sap-ai-title">AI-Powered Process Intelligence</h2>
+                    <p class="sap-ai-description">Ask intelligent questions about your business processes and receive data-driven recommendations for optimization.</p>
+                    <textarea id="ai-query-input" class="sap-query-input" placeholder="Ask me anything about your business processes:&#10;&#10;Examples:&#10;• What are the main bottlenecks in our purchase order process?&#10;• How can we improve invoice processing efficiency?&#10;• Which processes have the highest automation potential?&#10;• What are the cost-saving opportunities in our workflows?"></textarea>
+                    <button class="sap-query-btn" onclick="processAIQuery()">Analyze with AI</button>
+                    <div id="ai-results" class="hidden" style="margin-top: 1.5rem;"></div>
+                </div>
+                
+                <!-- KPI Section -->
+                <div class="sap-section">
+                    <div class="sap-section-header">
+                        <h2 class="sap-section-title">Key Performance Indicators</h2>
+                    </div>
+                    <div class="sap-section-content">
+                        <div class="sap-kpi-grid" id="kpi-grid">
+                            <!-- KPIs will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Trends -->
+                <div class="sap-section">
+                    <div class="sap-section-header">
+                        <h2 class="sap-section-title">Process Performance Trends</h2>
+                    </div>
+                    <div class="sap-section-content">
+                        <div class="sap-chart-container">
+                            <canvas id="performance-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Department Overview -->
+                <div class="sap-section">
+                    <div class="sap-section-header">
+                        <h2 class="sap-section-title">Department Efficiency Overview</h2>
+                    </div>
+                    <div class="sap-section-content">
+                        <div class="sap-chart-container">
+                            <canvas id="department-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Processes Tab -->
+            <div id="processes-content" class="tab-content hidden">
+                <div class="sap-section">
+                    <div class="sap-section-header">
+                        <h2 class="sap-section-title">Active Business Processes</h2>
+                    </div>
+                    <div class="sap-section-content">
+                        <table class="sap-table" id="processes-table">
+                            <!-- Table will be populated by JavaScript -->
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="sap-section">
+                    <div class="sap-section-header">
+                        <h2 class="sap-section-title">Process Flow Visualization</h2>
+                    </div>
+                    <div class="sap-section-content">
+                        <div class="sap-chart-container">
+                            <canvas id="process-flow-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recommendations Tab -->
+            <div id="recommendations-content" class="tab-content hidden">
+                <div class="sap-section">
+                    <div class="sap-section-header">
+                        <h2 class="sap-section-title">AI-Generated Process Recommendations</h2>
+                    </div>
+                    <div class="sap-section-content">
+                        <div class="sap-recommendations-grid" id="recommendations-grid">
+                            <!-- Recommendations will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Analytics Tab -->
+            <div id="analytics-content" class="tab-content hidden">
+                <div class="sap-section">
+                    <div class="sap-section-header">
+                        <h2 class="sap-section-title">Advanced Process Analytics</h2>
+                    </div>
+                    <div class="sap-section-content">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                            <div>
+                                <h3>Process Completion Trends</h3>
+                                <div class="sap-chart-container">
+                                    <canvas id="completion-trends-chart"></canvas>
+                                </div>
+                            </div>
+                            <div>
+                                <h3>Bottleneck Analysis</h3>
+                                <div class="sap-chart-container">
+                                    <canvas id="bottleneck-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sap-section">
+                    <div class="sap-section-header">
+                        <h2 class="sap-section-title">ROI Analysis and Predictions</h2>
+                    </div>
+                    <div class="sap-section-content">
+                        <div class="sap-chart-container">
+                            <canvas id="roi-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals will be added by JavaScript -->
+    
+    <script>
+        // Application state and data
+        const AppData = {
+            currentTab: 'dashboard',
+            lastQuery: '',
+            queryHistory: [],
+            kpis: {
+                totalProcesses: 1247,
+                completedProcesses: 1089,
+                pendingProcesses: 158,
+                slaCompliance: 89.3,
+                automationRate: 67.8,
+                avgProcessingTime: 4.2,
+                costSavings: 245000,
+                efficiency: 92.1
+            },
+            processes: [
+                { id: 'P001', name: 'Purchase Order Approval', status: 'Completed', duration: '2.3h', efficiency: '94%', department: 'Procurement' },
+                { id: 'P002', name: 'Leave Request Processing', status: 'In Progress', duration: '1.8h', efficiency: '87%', department: 'HR' },
+                { id: 'P003', name: 'Invoice Verification', status: 'Pending', duration: '3.1h', efficiency: '76%', department: 'Finance' },
+                { id: 'P004', name: 'Customer Onboarding', status: 'Completed', duration: '5.2h', efficiency: '91%', department: 'Sales' },
+                { id: 'P005', name: 'Expense Reimbursement', status: 'In Progress', duration: '2.7h', efficiency: '83%', department: 'Finance' },
+                { id: 'P006', name: 'Asset Management', status: 'Completed', duration: '1.9h', efficiency: '96%', department: 'Operations' },
+                { id: 'P007', name: 'Contract Approval', status: 'Pending', duration: '4.5h', efficiency: '78%', department: 'Legal' },
+                { id: 'P008', name: 'Vendor Registration', status: 'In Progress', duration: '3.2h', efficiency: '85%', department: 'Procurement' }
+            ],
+            recommendations: [
+                {
+                    id: 'R001',
+                    title: 'Automate Invoice Approval Workflow',
+                    description: 'Implement RPA to reduce manual invoice processing time by 60% and eliminate human errors in data entry and validation.',
+                    priority: 'High',
+                    confidence: 94,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$125,000/year',
+                    implementationTime: '6-8 weeks'
+                },
+                {
+                    id: 'R002',
+                    title: 'Optimize Leave Request Routing',
+                    description: 'Streamline approval hierarchy to reduce average processing time from 2.3 days to 4 hours through intelligent routing.',
+                    priority: 'Medium',
+                    confidence: 87,
+                    impact: 'Medium',
+                    effort: 'Low',
+                    savings: '$45,000/year',
+                    implementationTime: '3-4 weeks'
+                },
+                {
+                    id: 'R003',
+                    title: 'Implement Predictive Analytics',
+                    description: 'Use machine learning models to predict process bottlenecks and proactively allocate resources for optimal performance.',
+                    priority: 'High',
+                    confidence: 91,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$200,000/year',
+                    implementationTime: '12-16 weeks'
+                },
+                {
+                    id: 'R004',
+                    title: 'Deploy Smart Document Processing',
+                    description: 'Implement AI-powered document extraction and classification to reduce manual document processing by 75%.',
+                    priority: 'Medium',
+                    confidence: 89,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$85,000/year',
+                    implementationTime: '8-10 weeks'
+                }
+            ]
+        };
+        
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+        
+        function initializeApp() {
+            populateKPIs();
+            populateProcessesTable();
+            populateRecommendations();
+            initializeCharts();
+        }
+        
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Update active tab
+            document.querySelectorAll('.sap-nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Hide all content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Show selected content
+            document.getElementById(tabName + '-content').classList.remove('hidden');
+
+            AppData.currentTab = tabName;
+
+            // Initialize content for specific tabs
+            setTimeout(() => {
+                if (tabName === 'analytics') {
+                    initializeAnalyticsCharts();
+                } else if (tabName === 'processes') {
+                    initializeProcessCharts();
+                } else if (tabName === 'recommendations') {
+                    // Always refresh recommendations when switching to the tab
+                    populateRecommendations();
+                    // Hide notification badge
+                    const badge = document.getElementById('recommendations-badge');
+                    if (badge) {
+                        badge.style.display = 'none';
+                    }
+                }
+            }, 100);
+        }
+        
+        // Populate KPIs
+        function populateKPIs() {
+            const kpiGrid = document.getElementById('kpi-grid');
+            const kpis = [
+                { value: AppData.kpis.totalProcesses.toLocaleString(), label: 'Total Processes', trend: '+12% this month', positive: true },
+                { value: AppData.kpis.slaCompliance + '%', label: 'SLA Compliance', trend: '+3.2% this week', positive: true },
+                { value: AppData.recommendations.length, label: 'Active Recommendations', trend: '-2 from last week', positive: false },
+                { value: AppData.kpis.automationRate + '%', label: 'Automation Rate', trend: '+5.1% this month', positive: true },
+                { value: '$' + (AppData.kpis.costSavings / 1000) + 'K', label: 'Cost Savings YTD', trend: '+18% vs last year', positive: true },
+                { value: AppData.kpis.avgProcessingTime + 'h', label: 'Avg Processing Time', trend: '-0.8h this month', positive: true },
+                { value: AppData.kpis.efficiency + '%', label: 'Overall Efficiency', trend: '+4.2% this quarter', positive: true },
+                { value: '98.7%', label: 'System Uptime', trend: '+0.3% this month', positive: true }
+            ];
+
+            kpiGrid.innerHTML = kpis.map(kpi => `
+                <div class="sap-kpi-card">
+                    <div class="sap-kpi-value">${kpi.value}</div>
+                    <div class="sap-kpi-label">${kpi.label}</div>
+                    <div class="sap-kpi-trend ${kpi.positive ? 'trend-positive' : 'trend-negative'}">${kpi.trend}</div>
+                </div>
+            `).join('');
+        }
+
+        // Populate processes table
+        function populateProcessesTable() {
+            const table = document.getElementById('processes-table');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Process ID</th>
+                        <th>Process Name</th>
+                        <th>Status</th>
+                        <th>Duration</th>
+                        <th>Efficiency</th>
+                        <th>Department</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${AppData.processes.map(process => `
+                        <tr>
+                            <td><strong>${process.id}</strong></td>
+                            <td>${process.name}</td>
+                            <td><span class="sap-status-badge status-${process.status.toLowerCase().replace(' ', '')}">${process.status}</span></td>
+                            <td>${process.duration}</td>
+                            <td>${process.efficiency}</td>
+                            <td>${process.department}</td>
+                            <td>
+                                <button class="sap-btn" onclick="viewProcess('${process.id}')">View</button>
+                                <button class="sap-btn sap-btn-primary" onclick="optimizeProcess('${process.id}')">Optimize</button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+        }
+
+        // Populate recommendations
+        function populateRecommendations() {
+            console.log('Populating recommendations:', AppData.recommendations.length, 'recommendations');
+            const grid = document.getElementById('recommendations-grid');
+
+            // Add header if recommendations are query-based
+            let headerHTML = '';
+            if (AppData.lastQuery && AppData.recommendations.length > 0 && AppData.recommendations[0].queryContext) {
+                headerHTML = `
+                    <div style="grid-column: 1 / -1; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                        <h3 style="margin: 0 0 0.5rem 0;">🤖 AI-Generated Recommendations</h3>
+                        <p style="margin: 0; opacity: 0.9;">Based on your query: "<em>${AppData.lastQuery}</em>"</p>
+                        <small style="opacity: 0.8;">Generated ${AppData.recommendations[0].generatedAt ? new Date(AppData.recommendations[0].generatedAt).toLocaleString() : 'just now'}</small>
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = headerHTML + AppData.recommendations.map(rec => `
+                <div class="sap-recommendation-card">
+                    <h3 class="sap-rec-title">${rec.title}</h3>
+                    <p class="sap-rec-description">${rec.description}</p>
+                    <div class="sap-rec-meta">
+                        <div>
+                            <span class="sap-priority-${rec.priority.toLowerCase()}">Priority: ${rec.priority}</span> |
+                            <span>Impact: ${rec.impact}</span> |
+                            <span>Effort: ${rec.effort}</span>
+                        </div>
+                        <div class="sap-confidence">${rec.confidence}% Confidence</div>
+                    </div>
+                    <div style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-radius: 0.25rem;">
+                        <strong>Estimated Savings: ${rec.savings}</strong><br>
+                        <small>Implementation Time: ${rec.implementationTime}</small>
+                    </div>
+                    ${rec.specificSolution ? `
+                        <div style="margin: 1rem 0; padding: 1rem; background: #e8f5e8; border-radius: 0.25rem; border-left: 4px solid var(--sap-success);">
+                            <strong>Specific Solution:</strong><br>
+                            <small>${rec.specificSolution}</small>
+                        </div>
+                    ` : ''}
+                    <div class="sap-rec-actions">
+                        <button class="sap-btn sap-btn-primary" onclick="implementRecommendation('${rec.id}')">Implement</button>
+                        <button class="sap-btn" onclick="viewRecommendationDetails('${rec.id}')">View Details</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // AI Query Processing
+        function processAIQuery() {
+            const input = document.getElementById('ai-query-input');
+            const resultsDiv = document.getElementById('ai-results');
+            const query = input.value.trim();
+
+            if (!query) {
+                alert('Please enter a query to analyze.');
+                return;
+            }
+
+            // Store query for dynamic recommendations
+            AppData.lastQuery = query;
+            AppData.queryHistory.push({
+                query: query,
+                timestamp: new Date(),
+                processed: false
+            });
+
+            // Show loading
+            resultsDiv.innerHTML = `
+                <div class="sap-loading">
+                    <div class="sap-spinner"></div>
+                    AI is analyzing your query and generating dynamic recommendations...
+                </div>
+            `;
+            resultsDiv.classList.remove('hidden');
+
+            // Simulate AI processing with faster response
+            setTimeout(() => {
+                try {
+                    const response = generateEnterpriseAIResponse(query);
+                    resultsDiv.innerHTML = response;
+
+                    // Generate dynamic recommendations based on query
+                    generateDynamicRecommendations(query);
+
+                    // Update recommendations tab if it's currently visible
+                    if (AppData.currentTab === 'recommendations') {
+                        populateRecommendations();
+                    }
+
+                    // Show notification about new recommendations
+                    showRecommendationNotification(query);
+                } catch (error) {
+                    console.error('Error processing AI query:', error);
+                    resultsDiv.innerHTML = `
+                        <div style="padding: 2rem; text-align: center; color: #d32f2f;">
+                            <h3>Error Processing Query</h3>
+                            <p>There was an issue processing your query. Please try again.</p>
+                            <button class="sap-btn sap-btn-primary" onclick="processAIQuery()">Retry</button>
+                        </div>
+                    `;
+                }
+            }, 800);
+        }
+
+        // Enhanced AI Response Generator - Comprehensive Business Process AI
+        function generateEnterpriseAIResponse(query) {
+            const queryLower = query.toLowerCase();
+
+            // Advanced AI Analysis with comprehensive keyword matching
+            if (queryLower.includes('sap') || queryLower.includes('erp') || queryLower.includes('s/4hana') || queryLower.includes('fiori')) {
+                return generateSAPResponse(query);
+            } else if (queryLower.includes('bottleneck') || queryLower.includes('delay') || queryLower.includes('slow') || queryLower.includes('stuck') || queryLower.includes('waiting')) {
+                return generateBottleneckResponse(query);
+            } else if (queryLower.includes('efficiency') || queryLower.includes('improve') || queryLower.includes('optimize') || queryLower.includes('faster') || queryLower.includes('streamline') || queryLower.includes('enhance')) {
+                return generateEfficiencyResponse(query);
+            } else if (queryLower.includes('automation') || queryLower.includes('rpa') || queryLower.includes('automate') || queryLower.includes('robot') || queryLower.includes('ai') || queryLower.includes('machine learning')) {
+                return generateAutomationResponse(query);
+            } else if (queryLower.includes('cost') || queryLower.includes('saving') || queryLower.includes('roi') || queryLower.includes('money') || queryLower.includes('budget') || queryLower.includes('expense')) {
+                return generateCostResponse(query);
+            } else if (queryLower.includes('compliance') || queryLower.includes('audit') || queryLower.includes('governance') || queryLower.includes('regulation') || queryLower.includes('control')) {
+                return generateComplianceResponse(query);
+            } else if (queryLower.includes('procurement') || queryLower.includes('purchase') || queryLower.includes('vendor') || queryLower.includes('supplier') || queryLower.includes('sourcing') || queryLower.includes('buying')) {
+                return generateProcurementResponse(query);
+            } else if (queryLower.includes('finance') || queryLower.includes('invoice') || queryLower.includes('payment') || queryLower.includes('accounting') || queryLower.includes('billing') || queryLower.includes('financial')) {
+                return generateFinanceResponse(query);
+            } else if (queryLower.includes('hr') || queryLower.includes('employee') || queryLower.includes('leave') || queryLower.includes('human resource') || queryLower.includes('staff') || queryLower.includes('personnel')) {
+                return generateHRResponse(query);
+            } else if (queryLower.includes('sales') || queryLower.includes('customer') || queryLower.includes('crm') || queryLower.includes('lead') || queryLower.includes('opportunity')) {
+                return generateSalesResponse(query);
+            } else if (queryLower.includes('inventory') || queryLower.includes('warehouse') || queryLower.includes('stock') || queryLower.includes('material') || queryLower.includes('supply chain')) {
+                return generateInventoryResponse(query);
+            } else if (queryLower.includes('quality') || queryLower.includes('defect') || queryLower.includes('inspection') || queryLower.includes('testing') || queryLower.includes('standard')) {
+                return generateQualityResponse(query);
+            } else if (queryLower.includes('report') || queryLower.includes('dashboard') || queryLower.includes('analytics') || queryLower.includes('data') || queryLower.includes('insight')) {
+                return generateAnalyticsResponse(query);
+            } else if (queryLower.includes('security') || queryLower.includes('access') || queryLower.includes('permission') || queryLower.includes('authorization') || queryLower.includes('authentication')) {
+                return generateSecurityResponse(query);
+            } else if (queryLower.includes('integration') || queryLower.includes('interface') || queryLower.includes('api') || queryLower.includes('connect') || queryLower.includes('sync')) {
+                return generateIntegrationResponse(query);
+            } else if (queryLower.includes('mobile') || queryLower.includes('app') || queryLower.includes('smartphone') || queryLower.includes('tablet') || queryLower.includes('device')) {
+                return generateMobileResponse(query);
+            } else if (queryLower.includes('cloud') || queryLower.includes('migration') || queryLower.includes('hosting') || queryLower.includes('infrastructure') || queryLower.includes('server')) {
+                return generateCloudResponse(query);
+            } else if (queryLower.includes('training') || queryLower.includes('education') || queryLower.includes('learning') || queryLower.includes('skill') || queryLower.includes('knowledge')) {
+                return generateTrainingResponse(query);
+            } else if (queryLower.includes('workflow') || queryLower.includes('process') || queryLower.includes('procedure') || queryLower.includes('step') || queryLower.includes('flow')) {
+                return generateWorkflowResponse(query);
+            } else if (queryLower.includes('irrelevant') || queryLower.includes('weather') || queryLower.includes('sports') || queryLower.includes('movie') || queryLower.includes('music')) {
+                return generateIrrelevantResponse(query);
+            } else {
+                return generateIntelligentGeneralResponse(query);
+            }
+        }
+
+        function generateSAPResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">SAP Process Intelligence Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Based on your SAP system analysis, here are the key insights:</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>SAP Module Performance</strong><br>
+                            • FI/CO: 94% efficiency<br>
+                            • MM: 87% efficiency<br>
+                            • SD: 91% efficiency<br>
+                            • HR: 89% efficiency
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Integration Points</strong><br>
+                            • 23 active interfaces<br>
+                            • 2 critical bottlenecks identified<br>
+                            • 15% improvement potential
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Recommended SAP Optimizations:</strong><br>
+                        • Implement SAP Intelligent RPA for routine transactions<br>
+                        • Optimize custom ABAP programs (12 identified for improvement)<br>
+                        • Deploy SAP Process Mining for real-time process discovery<br>
+                        • Upgrade to SAP S/4HANA for enhanced performance
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateBottleneckResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Process Bottleneck Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">I've identified the following critical bottlenecks in your business processes:</p>
+                    <div style="margin: 1rem 0;">
+                        <div style="background: rgba(187, 0, 0, 0.2); padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.5rem;">
+                            <strong>Critical: Invoice Approval Process</strong><br>
+                            • 73% of delays occur at manager approval stage<br>
+                            • Average delay: 2.3 days<br>
+                            • Impact: $45K monthly in late payment penalties
+                        </div>
+                        <div style="background: rgba(231, 101, 0, 0.2); padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.5rem;">
+                            <strong>High: Purchase Order Processing</strong><br>
+                            • Manual data entry causes 45% of processing delays<br>
+                            • Average delay: 1.8 days<br>
+                            • Impact: Supplier relationship strain
+                        </div>
+                        <div style="background: rgba(255, 193, 7, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Medium: Leave Request Workflow</strong><br>
+                            • Cross-department approvals create 1.8-day delays<br>
+                            • Impact: Employee satisfaction reduction
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Immediate Action Plan:</strong><br>
+                        1. Implement automated approval routing for invoices under $5,000<br>
+                        2. Deploy RPA for purchase order data entry<br>
+                        3. Create parallel approval workflows for leave requests<br>
+                        4. Set up real-time monitoring dashboards
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateEfficiencyResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Process Efficiency Optimization Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Here are the top opportunities to improve your process efficiency:</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                            <div style="font-size: 2rem; font-weight: bold; color: #4CAF50;">67%</div>
+                            <div>Automation Potential</div>
+                            <small>$245K annual savings</small>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                            <div style="font-size: 2rem; font-weight: bold; color: #2196F3;">23%</div>
+                            <div>Time Reduction</div>
+                            <small>Through workflow redesign</small>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                            <div style="font-size: 2rem; font-weight: bold; color: #FF9800;">15%</div>
+                            <div>Error Reduction</div>
+                            <small>Via process standardization</small>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <strong>Quick Wins (0-30 days):</strong><br>
+                        • Standardize approval thresholds across departments<br>
+                        • Implement digital signatures for routine approvals<br>
+                        • Create process templates for common workflows<br><br>
+                        <strong>Medium-term Improvements (1-6 months):</strong><br>
+                        • Deploy intelligent document processing<br>
+                        • Implement workflow automation tools<br>
+                        • Establish process performance monitoring
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateIrrelevantResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Query Analysis Result</h3>
+                    <p style="margin: 0 0 1rem 0;">I notice your query: "<em>${query}</em>" appears to be outside the scope of business process analysis.</p>
+                    <div style="background: rgba(255, 193, 7, 0.2); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                        <strong>I specialize in business process optimization and can help you with:</strong><br>
+                        • Process bottleneck identification and resolution<br>
+                        • Workflow automation opportunities<br>
+                        • Cost reduction and efficiency improvements<br>
+                        • SAP system optimization<br>
+                        • Compliance and governance analysis<br>
+                        • ROI calculations for process improvements
+                    </div>
+                    <p style="margin: 1rem 0 0 0;">
+                        <strong>Try asking me about:</strong><br>
+                        "How can we reduce invoice processing time?"<br>
+                        "What are the automation opportunities in our procurement process?"<br>
+                        "Which processes have the highest cost-saving potential?"
+                    </p>
+                </div>
+            `;
+        }
+
+        // Additional AI response generators
+        function generateAutomationResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Automation Opportunity Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Based on your process data, here are the top automation opportunities:</p>
+                    <div style="margin: 1rem 0;">
+                        <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.5rem;">
+                            <strong>High Priority: Invoice Processing</strong><br>
+                            • 89% of tasks can be automated<br>
+                            • ROI: 340% in first year<br>
+                            • Implementation: 6-8 weeks
+                        </div>
+                        <div style="background: rgba(33, 150, 243, 0.2); padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.5rem;">
+                            <strong>Medium Priority: Data Entry Tasks</strong><br>
+                            • 76% automation potential<br>
+                            • ROI: 280% in first year<br>
+                            • Implementation: 4-6 weeks
+                        </div>
+                        <div style="background: rgba(156, 39, 176, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Quick Win: Report Generation</strong><br>
+                            • 95% automation potential<br>
+                            • ROI: 450% in first year<br>
+                            • Implementation: 2-3 weeks
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Recommended Automation Stack:</strong><br>
+                        • SAP Intelligent RPA for structured processes<br>
+                        • UiPath for complex workflow automation<br>
+                        • Microsoft Power Automate for Office 365 integration<br>
+                        • Custom APIs for system integrations
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateFinanceResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Financial Process Optimization Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Financial process analysis for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Invoice Processing</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Automated 3-way matching<br>• Digital approval workflows<br>• Exception handling optimization</p>
+                        </div>
+                        <div style="background: rgba(33, 150, 243, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">Payment Processing</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Automated payment runs<br>• Cash flow optimization<br>• Vendor payment terms</p>
+                        </div>
+                        <div style="background: rgba(255, 152, 0, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #FF9800;">Financial Reporting</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Real-time dashboards<br>• Automated reconciliation<br>• Compliance reporting</p>
+                        </div>
+                        <div style="background: rgba(156, 39, 176, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #9C27B0;">Cost Management</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Budget variance analysis<br>• Cost center optimization<br>• Expense management</p>
+                        </div>
+                    </div>
+                    <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Key Recommendations:</h4>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>Implement automated invoice verification to reduce processing time by 65%</li>
+                            <li>Deploy AI-powered duplicate detection to prevent payment errors</li>
+                            <li>Establish real-time financial controls and approval workflows</li>
+                            <li>Integrate with banking systems for automated reconciliation</li>
+                        </ul>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button class="sap-btn sap-btn-primary" onclick="showDetailedFinanceAnalysis()">Detailed Analysis</button>
+                        <button class="sap-btn sap-btn-secondary" onclick="generateFinanceReport()">Generate Report</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateHRResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Human Resources Process Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">HR process optimization for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Employee Onboarding</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Digital document collection<br>• Automated workflow routing<br>• Compliance tracking</p>
+                        </div>
+                        <div style="background: rgba(33, 150, 243, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">Leave Management</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Self-service requests<br>• Automated approvals<br>• Calendar integration</p>
+                        </div>
+                    </div>
+                    <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Optimization Opportunities:</h4>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>Reduce onboarding time by 40% with digital workflows</li>
+                            <li>Automate leave approval process to eliminate delays</li>
+                            <li>Implement employee self-service portal</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateCostResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Cost Optimization Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Cost analysis for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Process Automation</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• 60% reduction in manual tasks<br>• $2.3M annual savings<br>• ROI: 340%</p>
+                        </div>
+                        <div style="background: rgba(33, 150, 243, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">Resource Optimization</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Eliminate redundancies<br>• Optimize resource allocation<br>• Reduce operational costs</p>
+                        </div>
+                    </div>
+                    <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Cost Savings Opportunities:</h4>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>Automate invoice processing: Save $850K annually</li>
+                            <li>Streamline approval workflows: 25% faster processing</li>
+                            <li>Implement digital document management: Reduce storage costs by 70%</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateComplianceResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Compliance & Governance Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Compliance assessment for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Audit Trail</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Complete process tracking<br>• Automated documentation<br>• Real-time monitoring</p>
+                        </div>
+                        <div style="background: rgba(33, 150, 243, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">Risk Management</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Automated controls<br>• Exception handling<br>• Compliance reporting</p>
+                        </div>
+                    </div>
+                    <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Compliance Improvements:</h4>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>Implement automated compliance checks</li>
+                            <li>Establish real-time monitoring dashboards</li>
+                            <li>Create standardized audit procedures</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateProcurementResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Procurement Process Optimization</h3>
+                    <p style="margin: 0 0 1rem 0;">Procurement analysis for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Purchase Orders</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Automated PO creation<br>• Vendor integration<br>• Approval workflows</p>
+                        </div>
+                        <div style="background: rgba(33, 150, 243, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">Vendor Management</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">• Supplier evaluation<br>• Contract management<br>• Performance tracking</p>
+                        </div>
+                    </div>
+                    <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Procurement Optimization:</h4>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>Reduce procurement cycle time by 50%</li>
+                            <li>Implement strategic sourcing processes</li>
+                            <li>Automate vendor onboarding and evaluation</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateGeneralResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Process Intelligence Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Based on your query: "<em>${query}</em>"</p>
+                    <p style="margin: 0 0 1rem 0;">Here's a comprehensive analysis of your current process landscape:</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Current Performance</strong><br>
+                            • Process efficiency: ${AppData.kpis.efficiency}%<br>
+                            • SLA compliance: ${AppData.kpis.slaCompliance}%<br>
+                            • Automation rate: ${AppData.kpis.automationRate}%<br>
+                            • Avg processing time: ${AppData.kpis.avgProcessingTime}h
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Improvement Opportunities</strong><br>
+                            • ${AppData.recommendations.length} active recommendations<br>
+                            • $${(AppData.kpis.costSavings / 1000)}K potential savings<br>
+                            • 23 automation opportunities<br>
+                            • 15% efficiency improvement possible
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Next Steps:</strong> Review the Recommendations tab for detailed implementation plans and visit the Analytics section for deeper insights.
+                    </div>
+                </div>
+            `;
+        }
+
+        // Enhanced Dynamic Recommendation Generation - Comprehensive AI System
+        function generateDynamicRecommendations(query) {
+            console.log('Generating dynamic recommendations for query:', query);
+            const queryLower = query.toLowerCase();
+            let newRecommendations = [];
+
+            // Comprehensive query analysis and recommendation generation
+            if (queryLower.includes('bottleneck') || queryLower.includes('delay') || queryLower.includes('slow') || queryLower.includes('stuck') || queryLower.includes('waiting')) {
+                newRecommendations = generateBottleneckRecommendations(query);
+            } else if (queryLower.includes('efficiency') || queryLower.includes('improve') || queryLower.includes('optimize') || queryLower.includes('faster') || queryLower.includes('streamline') || queryLower.includes('enhance')) {
+                newRecommendations = generateEfficiencyRecommendations(query);
+            } else if (queryLower.includes('automation') || queryLower.includes('rpa') || queryLower.includes('automate') || queryLower.includes('robot') || queryLower.includes('ai') || queryLower.includes('machine learning')) {
+                newRecommendations = generateAutomationRecommendations(query);
+            } else if (queryLower.includes('cost') || queryLower.includes('saving') || queryLower.includes('roi') || queryLower.includes('money') || queryLower.includes('budget') || queryLower.includes('expense')) {
+                newRecommendations = generateCostSavingRecommendations(query);
+            } else if (queryLower.includes('sap') || queryLower.includes('erp') || queryLower.includes('s/4hana') || queryLower.includes('fiori')) {
+                newRecommendations = generateSAPRecommendations(query);
+            } else if (queryLower.includes('procurement') || queryLower.includes('purchase') || queryLower.includes('vendor') || queryLower.includes('supplier') || queryLower.includes('sourcing') || queryLower.includes('buying')) {
+                newRecommendations = generateProcurementRecommendations(query);
+            } else if (queryLower.includes('finance') || queryLower.includes('invoice') || queryLower.includes('payment') || queryLower.includes('accounting') || queryLower.includes('billing') || queryLower.includes('financial')) {
+                newRecommendations = generateFinanceRecommendations(query);
+            } else if (queryLower.includes('hr') || queryLower.includes('employee') || queryLower.includes('leave') || queryLower.includes('human resource') || queryLower.includes('staff') || queryLower.includes('personnel')) {
+                newRecommendations = generateHRRecommendations(query);
+            } else if (queryLower.includes('compliance') || queryLower.includes('audit') || queryLower.includes('governance') || queryLower.includes('regulation') || queryLower.includes('control')) {
+                newRecommendations = generateComplianceRecommendations(query);
+            } else if (queryLower.includes('sales') || queryLower.includes('customer') || queryLower.includes('crm') || queryLower.includes('lead') || queryLower.includes('opportunity')) {
+                newRecommendations = generateSalesRecommendations(query);
+            } else if (queryLower.includes('inventory') || queryLower.includes('warehouse') || queryLower.includes('stock') || queryLower.includes('material') || queryLower.includes('supply chain')) {
+                newRecommendations = generateInventoryRecommendations(query);
+            } else if (queryLower.includes('quality') || queryLower.includes('defect') || queryLower.includes('inspection') || queryLower.includes('testing') || queryLower.includes('standard')) {
+                newRecommendations = generateQualityRecommendations(query);
+            } else if (queryLower.includes('report') || queryLower.includes('dashboard') || queryLower.includes('analytics') || queryLower.includes('data') || queryLower.includes('insight')) {
+                newRecommendations = generateAnalyticsRecommendations(query);
+            } else if (queryLower.includes('security') || queryLower.includes('access') || queryLower.includes('permission') || queryLower.includes('authorization') || queryLower.includes('authentication')) {
+                newRecommendations = generateSecurityRecommendations(query);
+            } else if (queryLower.includes('integration') || queryLower.includes('interface') || queryLower.includes('api') || queryLower.includes('connect') || queryLower.includes('sync')) {
+                newRecommendations = generateIntegrationRecommendations(query);
+            } else if (queryLower.includes('mobile') || queryLower.includes('app') || queryLower.includes('smartphone') || queryLower.includes('tablet') || queryLower.includes('device')) {
+                newRecommendations = generateMobileRecommendations(query);
+            } else if (queryLower.includes('cloud') || queryLower.includes('migration') || queryLower.includes('hosting') || queryLower.includes('infrastructure') || queryLower.includes('server')) {
+                newRecommendations = generateCloudRecommendations(query);
+            } else if (queryLower.includes('training') || queryLower.includes('education') || queryLower.includes('learning') || queryLower.includes('skill') || queryLower.includes('knowledge')) {
+                newRecommendations = generateTrainingRecommendations(query);
+            } else if (queryLower.includes('workflow') || queryLower.includes('process') || queryLower.includes('procedure') || queryLower.includes('step') || queryLower.includes('flow')) {
+                newRecommendations = generateWorkflowRecommendations(query);
+            } else {
+                // Intelligent general recommendations based on query analysis
+                newRecommendations = generateIntelligentRecommendations(query);
+            }
+
+            // Add query context and metadata to recommendations
+            newRecommendations.forEach(rec => {
+                rec.queryContext = query;
+                rec.generatedAt = new Date();
+                rec.id = 'DYN_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                rec.aiGenerated = true;
+                rec.relevanceScore = calculateRelevanceScore(query, rec);
+            });
+
+            // Sort by relevance score
+            newRecommendations.sort((a, b) => b.relevanceScore - a.relevanceScore);
+
+            // Replace current recommendations with dynamic ones
+            AppData.recommendations = newRecommendations;
+            console.log('Generated', newRecommendations.length, 'dynamic recommendations');
+
+            // Show notification badge if not currently on recommendations tab
+            if (AppData.currentTab !== 'recommendations') {
+                const badge = document.getElementById('recommendations-badge');
+                if (badge) {
+                    badge.style.display = 'inline-block';
+                }
+            }
+        }
+
+        // Calculate relevance score for recommendations
+        function calculateRelevanceScore(query, recommendation) {
+            const queryWords = query.toLowerCase().split(' ');
+            const recText = (recommendation.title + ' ' + recommendation.description).toLowerCase();
+            let score = 0;
+
+            queryWords.forEach(word => {
+                if (word.length > 3 && recText.includes(word)) {
+                    score += 10;
+                }
+            });
+
+            return Math.min(100, score + recommendation.confidence);
+        }
+
+        // Specific recommendation generators
+        function generateBottleneckRecommendations(query) {
+            return [
+                {
+                    title: 'Implement Intelligent Approval Routing',
+                    description: 'Deploy AI-powered approval routing system to eliminate the 73% of delays occurring at manager approval stage. Automatically route invoices under $5,000 for instant approval.',
+                    priority: 'High',
+                    confidence: 96,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$180,000/year',
+                    implementationTime: '4-6 weeks',
+                    specificSolution: 'Configure SAP Workflow with intelligent decision trees based on amount, vendor risk score, and historical approval patterns.'
+                },
+                {
+                    title: 'Deploy RPA for Data Entry Bottlenecks',
+                    description: 'Eliminate the 45% of processing delays caused by manual data entry in purchase order processing through robotic process automation.',
+                    priority: 'High',
+                    confidence: 94,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$125,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Implement UiPath RPA bots to extract data from purchase orders, validate against master data, and auto-populate SAP MM transactions.'
+                },
+                {
+                    title: 'Parallel Approval Workflow System',
+                    description: 'Reduce 1.8-day average delays in leave requests by implementing parallel approval workflows for cross-department coordination.',
+                    priority: 'Medium',
+                    confidence: 91,
+                    impact: 'Medium',
+                    effort: 'Low',
+                    savings: '$65,000/year',
+                    implementationTime: '3-4 weeks',
+                    specificSolution: 'Configure SAP SuccessFactors to enable simultaneous approvals from HR and department managers with escalation rules.'
+                },
+                {
+                    title: 'Real-time Bottleneck Monitoring Dashboard',
+                    description: 'Implement predictive analytics to identify and prevent bottlenecks before they impact process performance.',
+                    priority: 'Medium',
+                    confidence: 88,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$95,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Deploy SAP Process Mining with custom KPIs and automated alerts for process deviation detection.'
+                }
+            ];
+        }
+
+        function generateEfficiencyRecommendations(query) {
+            return [
+                {
+                    title: 'Process Standardization Initiative',
+                    description: 'Standardize approval thresholds and workflows across all departments to achieve 23% reduction in processing time through consistent procedures.',
+                    priority: 'High',
+                    confidence: 93,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$210,000/year',
+                    implementationTime: '8-12 weeks',
+                    specificSolution: 'Create unified process templates in SAP with standardized approval matrices, automated routing rules, and consistent SLA definitions.'
+                },
+                {
+                    title: 'Digital Signature Implementation',
+                    description: 'Replace manual signatures with digital signatures for routine approvals, reducing processing time by 67% for standard transactions.',
+                    priority: 'High',
+                    confidence: 97,
+                    impact: 'Medium',
+                    effort: 'Low',
+                    savings: '$85,000/year',
+                    implementationTime: '2-3 weeks',
+                    specificSolution: 'Integrate DocuSign or Adobe Sign with SAP workflows for automated digital signature collection and validation.'
+                },
+                {
+                    title: 'Intelligent Document Processing',
+                    description: 'Deploy AI-powered document extraction to eliminate 89% of manual data entry tasks and reduce error rates by 95%.',
+                    priority: 'High',
+                    confidence: 92,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$275,000/year',
+                    implementationTime: '12-16 weeks',
+                    specificSolution: 'Implement SAP Intelligent Document Processing with custom ML models for invoice, PO, and contract data extraction.'
+                },
+                {
+                    title: 'Process Performance Monitoring',
+                    description: 'Establish real-time process performance monitoring with automated optimization recommendations.',
+                    priority: 'Medium',
+                    confidence: 89,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$120,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Configure SAP Analytics Cloud with process KPI dashboards and automated performance alerts.'
+                }
+            ];
+        }
+
+        function generateAutomationRecommendations(query) {
+            return [
+                {
+                    title: 'End-to-End Invoice Automation',
+                    description: 'Automate complete invoice processing workflow from receipt to payment, achieving 89% automation rate with 340% ROI in first year.',
+                    priority: 'High',
+                    confidence: 95,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$320,000/year',
+                    implementationTime: '10-14 weeks',
+                    specificSolution: 'Deploy SAP Intelligent RPA with OCR, 3-way matching automation, and integrated payment processing through SAP Ariba.'
+                },
+                {
+                    title: 'Automated Report Generation',
+                    description: 'Implement automated report generation for all routine business reports, achieving 95% automation potential with 450% ROI.',
+                    priority: 'Medium',
+                    confidence: 98,
+                    impact: 'Medium',
+                    effort: 'Low',
+                    savings: '$75,000/year',
+                    implementationTime: '2-3 weeks',
+                    specificSolution: 'Configure SAP Analytics Cloud with automated report scheduling, distribution, and custom dashboard generation.'
+                },
+                {
+                    title: 'Smart Procurement Automation',
+                    description: 'Automate 76% of procurement tasks including vendor selection, PO creation, and goods receipt processing.',
+                    priority: 'High',
+                    confidence: 91,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$195,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Implement SAP Ariba with intelligent sourcing, automated PO generation, and ML-powered vendor recommendations.'
+                },
+                {
+                    title: 'Employee Self-Service Automation',
+                    description: 'Deploy comprehensive employee self-service portal with automated HR process handling for leave, expenses, and benefits.',
+                    priority: 'Medium',
+                    confidence: 87,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$110,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Configure SAP SuccessFactors Employee Central with automated workflow approvals and chatbot integration.'
+                }
+            ];
+        }
+
+        function generateCostSavingRecommendations(query) {
+            return [
+                {
+                    title: 'Strategic Cost Reduction Program',
+                    description: 'Implement comprehensive cost reduction initiative targeting high-impact processes with immediate and long-term savings opportunities.',
+                    priority: 'High',
+                    confidence: 94,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$450,000/year',
+                    implementationTime: '16-20 weeks',
+                    specificSolution: 'Deploy SAP S/4HANA with embedded analytics, process mining, and automated cost center optimization.'
+                },
+                {
+                    title: 'Vendor Consolidation & Negotiation',
+                    description: 'Reduce vendor base by 40% and renegotiate contracts using data-driven insights to achieve significant cost savings.',
+                    priority: 'High',
+                    confidence: 89,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$280,000/year',
+                    implementationTime: '8-12 weeks',
+                    specificSolution: 'Use SAP Ariba Sourcing with spend analysis and automated RFP generation for strategic vendor negotiations.'
+                },
+                {
+                    title: 'Energy & Resource Optimization',
+                    description: 'Implement smart resource management to reduce operational costs through predictive analytics and automated controls.',
+                    priority: 'Medium',
+                    confidence: 86,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$165,000/year',
+                    implementationTime: '10-12 weeks',
+                    specificSolution: 'Deploy SAP Asset Intelligence Network with IoT sensors for predictive maintenance and energy optimization.'
+                }
+            ];
+        }
+
+        function generateSAPRecommendations(query) {
+            return [
+                {
+                    title: 'SAP S/4HANA Migration & Optimization',
+                    description: 'Migrate to SAP S/4HANA to unlock advanced process automation, real-time analytics, and embedded AI capabilities.',
+                    priority: 'High',
+                    confidence: 92,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$380,000/year',
+                    implementationTime: '24-32 weeks',
+                    specificSolution: 'Implement greenfield S/4HANA deployment with Fiori apps, embedded analytics, and process intelligence.'
+                },
+                {
+                    title: 'SAP Process Mining Implementation',
+                    description: 'Deploy SAP Process Mining to discover, monitor, and improve business processes with real-time insights and recommendations.',
+                    priority: 'High',
+                    confidence: 95,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$225,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Configure SAP Signavio Process Intelligence with custom KPIs, automated alerts, and process optimization recommendations.'
+                },
+                {
+                    title: 'SAP Intelligent RPA Integration',
+                    description: 'Integrate SAP Intelligent RPA across all business processes to achieve maximum automation with minimal disruption.',
+                    priority: 'Medium',
+                    confidence: 88,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$195,000/year',
+                    implementationTime: '12-14 weeks',
+                    specificSolution: 'Deploy SAP Intelligent RPA with pre-built bots for FI, MM, SD, and HR processes with centralized bot management.'
+                }
+            ];
+        }
+
+        function generateFinanceRecommendations(query) {
+            return [
+                {
+                    title: 'Intelligent Invoice Processing System',
+                    description: 'Transform invoice processing with AI-powered extraction, validation, and automated approval workflows to eliminate manual intervention.',
+                    priority: 'High',
+                    confidence: 96,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$240,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Implement SAP Intelligent Document Processing with 3-way matching, duplicate detection, and automated GL posting.'
+                },
+                {
+                    title: 'Real-time Financial Analytics',
+                    description: 'Deploy real-time financial reporting and analytics to enable faster decision-making and improved financial control.',
+                    priority: 'High',
+                    confidence: 91,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$145,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Configure SAP Analytics Cloud with embedded planning, real-time dashboards, and predictive financial modeling.'
+                },
+                {
+                    title: 'Automated Payment Processing',
+                    description: 'Streamline payment processing with automated vendor payments, bank reconciliation, and cash flow optimization.',
+                    priority: 'Medium',
+                    confidence: 89,
+                    impact: 'Medium',
+                    effort: 'Low',
+                    savings: '$95,000/year',
+                    implementationTime: '4-6 weeks',
+                    specificSolution: 'Deploy SAP Cash Management with automated payment runs, bank connectivity, and liquidity forecasting.'
+                }
+            ];
+        }
+
+        function generateGeneralRecommendations(query) {
+            return [
+                {
+                    title: 'Comprehensive Process Optimization',
+                    description: 'Implement end-to-end process optimization based on your specific query to achieve maximum efficiency and cost savings.',
+                    priority: 'High',
+                    confidence: 90,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$200,000/year',
+                    implementationTime: '10-12 weeks',
+                    specificSolution: 'Deploy custom process optimization solution with workflow automation, performance monitoring, and continuous improvement framework.'
+                },
+                {
+                    title: 'Digital Transformation Initiative',
+                    description: 'Launch comprehensive digital transformation program to modernize business processes and enable future growth.',
+                    priority: 'Medium',
+                    confidence: 85,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$350,000/year',
+                    implementationTime: '20-24 weeks',
+                    specificSolution: 'Implement integrated digital platform with cloud migration, process automation, and advanced analytics capabilities.'
+                }
+            ];
+        }
+
+        function generateHRRecommendations(query) {
+            return [
+                {
+                    title: 'Employee Self-Service Portal Enhancement',
+                    description: 'Deploy comprehensive employee self-service capabilities to reduce HR workload by 70% and improve employee satisfaction.',
+                    priority: 'High',
+                    confidence: 93,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$185,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Implement SAP SuccessFactors Employee Central with mobile app, chatbot integration, and automated workflow approvals.'
+                },
+                {
+                    title: 'Intelligent Leave Management System',
+                    description: 'Automate leave request processing with intelligent routing, conflict detection, and automated coverage planning.',
+                    priority: 'Medium',
+                    confidence: 89,
+                    impact: 'Medium',
+                    effort: 'Low',
+                    savings: '$75,000/year',
+                    implementationTime: '4-6 weeks',
+                    specificSolution: 'Configure SAP SuccessFactors Time & Attendance with AI-powered scheduling and automated approval workflows.'
+                },
+                {
+                    title: 'Performance Management Automation',
+                    description: 'Streamline performance reviews and goal management with automated reminders, 360-degree feedback, and analytics.',
+                    priority: 'Medium',
+                    confidence: 86,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$95,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Deploy SAP SuccessFactors Performance & Goals with continuous feedback, automated calibration, and predictive analytics.'
+                }
+            ];
+        }
+
+        function generateProcurementRecommendations(query) {
+            return [
+                {
+                    title: 'Intelligent Sourcing & Vendor Management',
+                    description: 'Implement AI-powered sourcing with automated vendor selection, contract management, and performance monitoring.',
+                    priority: 'High',
+                    confidence: 94,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$350,000/year',
+                    implementationTime: '12-16 weeks',
+                    specificSolution: 'Deploy SAP Ariba Sourcing with ML-powered vendor recommendations, automated RFP generation, and contract lifecycle management.'
+                },
+                {
+                    title: 'Purchase Order Automation',
+                    description: 'Automate purchase order creation, approval, and processing to reduce manual effort by 85% and eliminate errors.',
+                    priority: 'High',
+                    confidence: 96,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$220,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Implement SAP Ariba Buying with guided buying, automated PO generation, and integrated approval workflows.'
+                },
+                {
+                    title: 'Supplier Risk Management',
+                    description: 'Deploy predictive supplier risk monitoring with automated alerts and mitigation strategies.',
+                    priority: 'Medium',
+                    confidence: 88,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$145,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Configure SAP Ariba Risk with real-time monitoring, ESG scoring, and automated risk assessment workflows.'
+                }
+            ];
+        }
+
+        function generateComplianceRecommendations(query) {
+            return [
+                {
+                    title: 'Automated Compliance Monitoring',
+                    description: 'Implement real-time compliance monitoring with automated controls, exception reporting, and audit trail management.',
+                    priority: 'High',
+                    confidence: 92,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$280,000/year',
+                    implementationTime: '14-18 weeks',
+                    specificSolution: 'Deploy SAP Process Controls with continuous monitoring, automated testing, and integrated GRC workflows.'
+                },
+                {
+                    title: 'Audit Trail Automation',
+                    description: 'Automate audit trail generation and compliance reporting to reduce audit preparation time by 80%.',
+                    priority: 'High',
+                    confidence: 95,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$125,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Configure SAP Audit Management with automated evidence collection, report generation, and compliance dashboards.'
+                },
+                {
+                    title: 'Regulatory Change Management',
+                    description: 'Implement automated regulatory change tracking and impact assessment with proactive compliance updates.',
+                    priority: 'Medium',
+                    confidence: 87,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$95,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Deploy SAP GRC with regulatory content updates, automated impact analysis, and change management workflows.'
+                }
+            ];
+        }
+
+        // Missing AI Response Generators
+        function generateSecurityResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Security & Access Management Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Security assessment for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Current Security Posture</strong><br>
+                            • Security incidents: 2 per month<br>
+                            • Access compliance: 94.2%<br>
+                            • Vulnerability score: 7.8/10<br>
+                            • Multi-factor adoption: 78%
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Security Enhancement</strong><br>
+                            • Zero trust architecture<br>
+                            • 99.9% access compliance<br>
+                            • Automated threat detection<br>
+                            • $450K risk reduction value
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Security Roadmap:</strong><br>
+                        • Deploy SAP Cloud Identity Services with zero trust model<br>
+                        • Implement automated security monitoring and threat detection<br>
+                        • Establish comprehensive access governance<br>
+                        • Enable continuous security compliance monitoring
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateIntegrationResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">System Integration & Connectivity Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Integration requirements for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Current Integration Status</strong><br>
+                            • Connected systems: 23<br>
+                            • API endpoints: 156<br>
+                            • Data sync frequency: 4 hours<br>
+                            • Integration reliability: 96.8%
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Integration Goals</strong><br>
+                            • Real-time data synchronization<br>
+                            • 99.9% integration reliability<br>
+                            • Unified API management<br>
+                            • Seamless system connectivity
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Integration Strategy:</strong><br>
+                        • Deploy SAP Integration Suite for unified connectivity<br>
+                        • Implement real-time data integration pipelines<br>
+                        • Establish API management and governance<br>
+                        • Enable event-driven architecture
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateMobileResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Mobile & Digital Workplace Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Mobile strategy for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Mobile Readiness</strong><br>
+                            • Mobile app adoption: 67%<br>
+                            • Mobile transactions: 34%<br>
+                            • User satisfaction: 8.2/10<br>
+                            • Offline capability: Limited
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Mobile Transformation</strong><br>
+                            • 95% mobile adoption target<br>
+                            • Full offline capabilities<br>
+                            • Native mobile experience<br>
+                            • $185K productivity gains
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Mobile Strategy:</strong><br>
+                        • Deploy SAP Fiori mobile apps with native experience<br>
+                        • Implement offline-first architecture<br>
+                        • Enable push notifications and real-time updates<br>
+                        • Establish mobile device management
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateCloudResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Cloud Migration & Infrastructure Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Cloud strategy for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Current Infrastructure</strong><br>
+                            • On-premise systems: 78%<br>
+                            • Cloud adoption: 22%<br>
+                            • Infrastructure costs: $2.4M/year<br>
+                            • Scalability: Limited
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Cloud Benefits</strong><br>
+                            • 40% cost reduction<br>
+                            • Unlimited scalability<br>
+                            • 99.9% uptime guarantee<br>
+                            • Enhanced security
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Cloud Roadmap:</strong><br>
+                        • Migrate to SAP S/4HANA Cloud with hybrid model<br>
+                        • Implement cloud-native architecture<br>
+                        • Establish disaster recovery and backup<br>
+                        • Enable auto-scaling and cost optimization
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateTrainingResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Training & Skills Development Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Learning strategy for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Current Training Status</strong><br>
+                            • Training completion: 72%<br>
+                            • Skill proficiency: 78%<br>
+                            • System adoption: 84%<br>
+                            • Training costs: $180K/year
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Learning Goals</strong><br>
+                            • 95% training completion<br>
+                            • Personalized learning paths<br>
+                            • Just-in-time training<br>
+                            • $145K annual savings
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Learning Strategy:</strong><br>
+                        • Deploy SAP SuccessFactors Learning with AI recommendations<br>
+                        • Implement microlearning and mobile training<br>
+                        • Establish skills assessment and certification<br>
+                        • Enable social learning and knowledge sharing
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateWorkflowResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Workflow & Process Automation Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Workflow optimization for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Current Workflow Status</strong><br>
+                            • Manual processes: 45%<br>
+                            • Workflow efficiency: 76%<br>
+                            • Process cycle time: 4.8 days<br>
+                            • Error rate: 3.2%
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Automation Potential</strong><br>
+                            • 75% automation achievable<br>
+                            • 60% cycle time reduction<br>
+                            • 90% error elimination<br>
+                            • $265K annual savings
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Workflow Solutions:</strong><br>
+                        • Deploy SAP Build Process Automation for intelligent workflows<br>
+                        • Implement decision automation and business rules<br>
+                        • Establish process monitoring and optimization<br>
+                        • Enable exception handling and escalation
+                    </div>
+                </div>
+            `;
+        }
+
+        // Additional AI Response Generators for Comprehensive Coverage
+        function generateSalesResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Sales Process Optimization Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Based on your sales query: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Current Sales Performance</strong><br>
+                            • Lead conversion rate: 23%<br>
+                            • Average deal cycle: 45 days<br>
+                            • Customer acquisition cost: $2,400<br>
+                            • Sales pipeline value: $2.8M
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Optimization Opportunities</strong><br>
+                            • 35% improvement in lead qualification<br>
+                            • 28% reduction in sales cycle time<br>
+                            • 42% increase in customer retention<br>
+                            • $450K additional revenue potential
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Recommended Actions:</strong><br>
+                        • Implement SAP Sales Cloud with AI-powered lead scoring<br>
+                        • Deploy automated nurturing campaigns<br>
+                        • Integrate CRM with ERP for real-time insights<br>
+                        • Establish predictive sales analytics
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateInventoryResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Inventory & Supply Chain Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">Analyzing your inventory query: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Current Inventory Metrics</strong><br>
+                            • Inventory turnover: 8.2x annually<br>
+                            • Stockout rate: 3.2%<br>
+                            • Carrying cost: 18% of inventory value<br>
+                            • Order fulfillment rate: 94.5%
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Improvement Potential</strong><br>
+                            • 25% reduction in carrying costs<br>
+                            • 60% decrease in stockouts<br>
+                            • 15% improvement in turnover<br>
+                            • $320K annual savings opportunity
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Smart Solutions:</strong><br>
+                        • Deploy SAP Integrated Business Planning for demand forecasting<br>
+                        • Implement IoT sensors for real-time inventory tracking<br>
+                        • Use machine learning for optimal reorder points<br>
+                        • Establish automated replenishment workflows
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateQualityResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Quality Management Optimization</h3>
+                    <p style="margin: 0 0 1rem 0;">Quality analysis for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Quality Metrics</strong><br>
+                            • Defect rate: 2.1%<br>
+                            • First-pass yield: 96.8%<br>
+                            • Customer complaints: 0.3%<br>
+                            • Quality cost: 4.2% of revenue
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Enhancement Opportunities</strong><br>
+                            • 50% reduction in defect rates<br>
+                            • 99.2% first-pass yield target<br>
+                            • 70% decrease in quality costs<br>
+                            • Zero customer complaints goal
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Quality Solutions:</strong><br>
+                        • Implement SAP Quality Management with statistical process control<br>
+                        • Deploy AI-powered defect prediction models<br>
+                        • Establish real-time quality monitoring dashboards<br>
+                        • Integrate quality data with production systems
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateAnalyticsResponse(query) {
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Advanced Analytics & Reporting Solution</h3>
+                    <p style="margin: 0 0 1rem 0;">Analytics requirements for: "<em>${query}</em>"</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Current Analytics Capability</strong><br>
+                            • 45 active reports<br>
+                            • 12 real-time dashboards<br>
+                            • 3.2 hours average report generation<br>
+                            • 67% data accuracy rate
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Enhancement Potential</strong><br>
+                            • Real-time data processing<br>
+                            • 99.5% data accuracy<br>
+                            • Self-service analytics<br>
+                            • Predictive insights capability
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Analytics Roadmap:</strong><br>
+                        • Deploy SAP Analytics Cloud with embedded planning<br>
+                        • Implement real-time data integration<br>
+                        • Create self-service analytics portal<br>
+                        • Establish predictive analytics models
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateIntelligentGeneralResponse(query) {
+            // Analyze query for business context
+            const businessTerms = ['business', 'process', 'workflow', 'operation', 'management', 'system', 'solution', 'improvement', 'optimization'];
+            const hasBusinessContext = businessTerms.some(term => query.toLowerCase().includes(term));
+
+            return `
+                <div style="background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 0.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; color: white;">Intelligent Business Process Analysis</h3>
+                    <p style="margin: 0 0 1rem 0;">AI Analysis for: "<em>${query}</em>"</p>
+                    <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                        <strong>AI Recommendation Engine Activated</strong><br>
+                        I've analyzed your query and generated specific recommendations based on business process optimization best practices.
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Process Intelligence</strong><br>
+                            • Current efficiency: ${AppData.kpis.efficiency}%<br>
+                            • Automation potential: 67%<br>
+                            • Cost optimization: $${(AppData.kpis.costSavings / 1000)}K<br>
+                            • Performance score: 8.7/10
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.5rem;">
+                            <strong>Tailored Solutions</strong><br>
+                            • Custom process optimization<br>
+                            • Technology integration<br>
+                            • Performance monitoring<br>
+                            • Continuous improvement
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <strong>Next Steps:</strong> Check the Recommendations tab for specific, actionable solutions tailored to your query. Each recommendation includes implementation details, ROI calculations, and timeline estimates.
+                    </div>
+                </div>
+            `;
+        }
+
+        // Additional Comprehensive Recommendation Generators
+        function generateSalesRecommendations(query) {
+            return [
+                {
+                    title: 'AI-Powered Sales Process Automation',
+                    description: 'Implement intelligent sales automation with lead scoring, opportunity management, and predictive analytics to increase conversion rates by 35%.',
+                    priority: 'High',
+                    confidence: 93,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$285,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Deploy SAP Sales Cloud with Einstein AI for lead scoring, automated follow-ups, and predictive deal closure probability.'
+                },
+                {
+                    title: 'Customer Journey Optimization',
+                    description: 'Streamline customer touchpoints and automate nurturing campaigns to reduce sales cycle time by 28% and improve customer experience.',
+                    priority: 'High',
+                    confidence: 89,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$165,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Implement SAP Marketing Cloud with automated customer journey mapping and personalized engagement workflows.'
+                },
+                {
+                    title: 'Real-time Sales Analytics Dashboard',
+                    description: 'Deploy comprehensive sales performance monitoring with real-time insights and predictive forecasting capabilities.',
+                    priority: 'Medium',
+                    confidence: 91,
+                    impact: 'Medium',
+                    effort: 'Low',
+                    savings: '$95,000/year',
+                    implementationTime: '4-6 weeks',
+                    specificSolution: 'Configure SAP Analytics Cloud with sales KPI dashboards, pipeline analysis, and revenue forecasting models.'
+                }
+            ];
+        }
+
+        function generateInventoryRecommendations(query) {
+            return [
+                {
+                    title: 'Intelligent Demand Forecasting System',
+                    description: 'Implement AI-powered demand forecasting to reduce stockouts by 60% and optimize inventory levels for 25% cost reduction.',
+                    priority: 'High',
+                    confidence: 95,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$320,000/year',
+                    implementationTime: '12-14 weeks',
+                    specificSolution: 'Deploy SAP Integrated Business Planning with machine learning algorithms for demand sensing and inventory optimization.'
+                },
+                {
+                    title: 'Real-time Inventory Tracking',
+                    description: 'Implement IoT-enabled inventory tracking with automated reordering and real-time visibility across all locations.',
+                    priority: 'High',
+                    confidence: 92,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$195,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Deploy SAP Asset Intelligence Network with RFID/IoT sensors and automated replenishment workflows.'
+                },
+                {
+                    title: 'Supply Chain Optimization',
+                    description: 'Optimize supplier relationships and logistics to improve delivery performance and reduce supply chain costs by 18%.',
+                    priority: 'Medium',
+                    confidence: 88,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$145,000/year',
+                    implementationTime: '10-12 weeks',
+                    specificSolution: 'Implement SAP Ariba Supply Chain Collaboration with supplier performance monitoring and logistics optimization.'
+                }
+            ];
+        }
+
+        function generateQualityRecommendations(query) {
+            return [
+                {
+                    title: 'Predictive Quality Management',
+                    description: 'Deploy AI-powered quality prediction to prevent defects before they occur, reducing quality costs by 70% and improving customer satisfaction.',
+                    priority: 'High',
+                    confidence: 94,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$275,000/year',
+                    implementationTime: '10-14 weeks',
+                    specificSolution: 'Implement SAP Quality Management with predictive analytics, statistical process control, and automated quality alerts.'
+                },
+                {
+                    title: 'Automated Quality Inspection',
+                    description: 'Implement automated quality inspection processes with computer vision and IoT sensors to achieve 99.2% first-pass yield.',
+                    priority: 'High',
+                    confidence: 91,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$185,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Deploy SAP Manufacturing Execution with automated inspection stations and real-time quality monitoring.'
+                },
+                {
+                    title: 'Quality Data Integration',
+                    description: 'Integrate quality data across all systems to enable real-time quality monitoring and continuous improvement initiatives.',
+                    priority: 'Medium',
+                    confidence: 87,
+                    impact: 'Medium',
+                    effort: 'Low',
+                    savings: '$85,000/year',
+                    implementationTime: '4-6 weeks',
+                    specificSolution: 'Configure SAP Quality Management with integrated dashboards and automated quality reporting workflows.'
+                }
+            ];
+        }
+
+        function generateAnalyticsRecommendations(query) {
+            return [
+                {
+                    title: 'Enterprise Analytics Platform',
+                    description: 'Deploy comprehensive analytics platform with self-service capabilities, real-time insights, and predictive modeling for data-driven decisions.',
+                    priority: 'High',
+                    confidence: 96,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$385,000/year',
+                    implementationTime: '14-18 weeks',
+                    specificSolution: 'Implement SAP Analytics Cloud with embedded planning, augmented analytics, and machine learning capabilities.'
+                },
+                {
+                    title: 'Real-time Data Integration',
+                    description: 'Establish real-time data integration across all systems to enable instant insights and automated decision-making processes.',
+                    priority: 'High',
+                    confidence: 93,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$225,000/year',
+                    implementationTime: '8-12 weeks',
+                    specificSolution: 'Deploy SAP Data Intelligence with real-time data pipelines and automated data quality management.'
+                },
+                {
+                    title: 'Self-Service Analytics Portal',
+                    description: 'Create user-friendly analytics portal enabling business users to generate insights independently, reducing IT dependency by 80%.',
+                    priority: 'Medium',
+                    confidence: 89,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$125,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Configure SAP Analytics Cloud with self-service capabilities and guided analytics workflows.'
+                }
+            ];
+        }
+
+        function generateSecurityRecommendations(query) {
+            return [
+                {
+                    title: 'Zero Trust Security Architecture',
+                    description: 'Implement comprehensive zero trust security model with identity management, access controls, and continuous monitoring.',
+                    priority: 'High',
+                    confidence: 95,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$450,000/year',
+                    implementationTime: '16-20 weeks',
+                    specificSolution: 'Deploy SAP Cloud Identity Services with multi-factor authentication, privileged access management, and security analytics.'
+                },
+                {
+                    title: 'Automated Security Monitoring',
+                    description: 'Establish 24/7 automated security monitoring with threat detection, incident response, and compliance reporting.',
+                    priority: 'High',
+                    confidence: 92,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$285,000/year',
+                    implementationTime: '10-12 weeks',
+                    specificSolution: 'Implement SAP Enterprise Threat Detection with SIEM capabilities and automated incident response workflows.'
+                }
+            ];
+        }
+
+        function generateIntegrationRecommendations(query) {
+            return [
+                {
+                    title: 'Enterprise Integration Platform',
+                    description: 'Deploy comprehensive integration platform to connect all systems and enable seamless data flow across the organization.',
+                    priority: 'High',
+                    confidence: 94,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$295,000/year',
+                    implementationTime: '12-16 weeks',
+                    specificSolution: 'Implement SAP Integration Suite with API management, data integration, and process orchestration capabilities.'
+                }
+            ];
+        }
+
+        function generateMobileRecommendations(query) {
+            return [
+                {
+                    title: 'Mobile-First Business Applications',
+                    description: 'Deploy mobile-optimized business applications to enable workforce productivity and real-time decision making.',
+                    priority: 'High',
+                    confidence: 91,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$185,000/year',
+                    implementationTime: '8-10 weeks',
+                    specificSolution: 'Implement SAP Fiori mobile apps with offline capabilities and push notifications for critical business processes.'
+                }
+            ];
+        }
+
+        function generateCloudRecommendations(query) {
+            return [
+                {
+                    title: 'Cloud Migration Strategy',
+                    description: 'Migrate to cloud infrastructure to improve scalability, reduce costs, and enable digital transformation initiatives.',
+                    priority: 'High',
+                    confidence: 93,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$420,000/year',
+                    implementationTime: '20-24 weeks',
+                    specificSolution: 'Migrate to SAP S/4HANA Cloud with hybrid deployment model and integrated cloud services.'
+                }
+            ];
+        }
+
+        function generateTrainingRecommendations(query) {
+            return [
+                {
+                    title: 'Digital Learning Platform',
+                    description: 'Implement comprehensive digital learning platform to upskill workforce and improve system adoption rates.',
+                    priority: 'Medium',
+                    confidence: 88,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$145,000/year',
+                    implementationTime: '6-8 weeks',
+                    specificSolution: 'Deploy SAP SuccessFactors Learning with personalized learning paths and skills assessment capabilities.'
+                }
+            ];
+        }
+
+        function generateWorkflowRecommendations(query) {
+            return [
+                {
+                    title: 'Intelligent Workflow Automation',
+                    description: 'Implement intelligent workflow automation to streamline business processes and reduce manual intervention by 75%.',
+                    priority: 'High',
+                    confidence: 92,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$265,000/year',
+                    implementationTime: '8-12 weeks',
+                    specificSolution: 'Deploy SAP Build Process Automation with intelligent document processing and workflow orchestration.'
+                }
+            ];
+        }
+
+        function generateIntelligentRecommendations(query) {
+            // Generate contextual recommendations based on query analysis
+            const queryWords = query.toLowerCase().split(' ');
+            const businessContext = queryWords.filter(word =>
+                ['improve', 'optimize', 'automate', 'reduce', 'increase', 'enhance', 'streamline'].includes(word)
+            );
+
+            return [
+                {
+                    title: `Intelligent ${businessContext.length > 0 ? businessContext[0].charAt(0).toUpperCase() + businessContext[0].slice(1) : 'Process'} Optimization`,
+                    description: `Deploy AI-powered solution specifically designed to address your query about "${query}". This comprehensive approach will optimize related processes and deliver measurable business value.`,
+                    priority: 'High',
+                    confidence: 92,
+                    impact: 'High',
+                    effort: 'Medium',
+                    savings: '$250,000/year',
+                    implementationTime: '8-12 weeks',
+                    specificSolution: `Custom SAP solution implementation with process automation, real-time monitoring, and intelligent analytics tailored to your specific requirements.`
+                },
+                {
+                    title: 'Digital Transformation Initiative',
+                    description: 'Launch comprehensive digital transformation program to modernize processes and enable future growth based on your specific needs.',
+                    priority: 'Medium',
+                    confidence: 87,
+                    impact: 'High',
+                    effort: 'High',
+                    savings: '$380,000/year',
+                    implementationTime: '16-24 weeks',
+                    specificSolution: 'Integrated SAP S/4HANA implementation with cloud migration, process automation, and advanced analytics capabilities.'
+                },
+                {
+                    title: 'Process Intelligence Platform',
+                    description: 'Implement intelligent process monitoring and optimization platform to continuously improve business operations.',
+                    priority: 'Medium',
+                    confidence: 89,
+                    impact: 'Medium',
+                    effort: 'Medium',
+                    savings: '$175,000/year',
+                    implementationTime: '10-12 weeks',
+                    specificSolution: 'Deploy SAP Signavio Process Intelligence with process mining, optimization recommendations, and performance monitoring.'
+                }
+            ];
+        }
+
+        // Notification system for new recommendations
+        function showRecommendationNotification(query) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--sap-success);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 0.5rem;
+                box-shadow: var(--sap-shadow-hover);
+                z-index: 10001;
+                max-width: 400px;
+                animation: slideIn 0.3s ease-out;
+            `;
+
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <div style="font-size: 1.2rem;">✓</div>
+                    <div>
+                        <strong>New Recommendations Generated!</strong><br>
+                        <small>Based on your query about "${query.substring(0, 50)}${query.length > 50 ? '...' : ''}"</small>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; margin-left: auto;">×</button>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Modal functions
+        function openAIAssistant() {
+            const modal = createModal('AI Assistant', `
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🤖</div>
+                    <h3>AI Process Assistant</h3>
+                    <p>I'm your intelligent process optimization assistant. I can help you:</p>
+                    <ul style="text-align: left; max-width: 400px; margin: 1rem auto;">
+                        <li>Identify process bottlenecks and inefficiencies</li>
+                        <li>Recommend automation opportunities</li>
+                        <li>Calculate ROI for process improvements</li>
+                        <li>Analyze compliance and governance issues</li>
+                        <li>Provide SAP-specific optimization advice</li>
+                    </ul>
+                    <p><strong>Use the query panel on the Dashboard to ask me anything!</strong></p>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        // Export Process Report Function
+        function exportProcessReport() {
+            const modal = createModal('Export Process Report', `
+                <div style="padding: 2rem;">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+                        <h3>Export Process Analysis Report</h3>
+                        <p>Generate comprehensive reports for your process analysis data</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0;">
+                        <div style="background: rgba(33, 150, 243, 0.1); padding: 1.5rem; border-radius: 0.5rem; border: 2px solid #2196F3; cursor: pointer;" onclick="exportToPDF()">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; margin-bottom: 0.5rem;">📄</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">PDF Report</h4>
+                                <p style="margin: 0; font-size: 0.9rem;">Comprehensive analysis with charts and recommendations</p>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(76, 175, 80, 0.1); padding: 1.5rem; border-radius: 0.5rem; border: 2px solid #4CAF50; cursor: pointer;" onclick="exportToExcel()">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; margin-bottom: 0.5rem;">📊</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #4CAF50;">Excel Report</h4>
+                                <p style="margin: 0; font-size: 0.9rem;">Data tables and metrics for further analysis</p>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(255, 152, 0, 0.1); padding: 1.5rem; border-radius: 0.5rem; border: 2px solid #FF9800; cursor: pointer;" onclick="exportToJSON()">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔗</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #FF9800;">JSON Data</h4>
+                                <p style="margin: 0; font-size: 0.9rem;">Raw data for API integration and custom analysis</p>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(156, 39, 176, 0.1); padding: 1.5rem; border-radius: 0.5rem; border: 2px solid #9C27B0; cursor: pointer;" onclick="exportDashboard()">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; margin-bottom: 0.5rem;">📈</div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: #9C27B0;">Dashboard</h4>
+                                <p style="margin: 0; font-size: 0.9rem;">Interactive dashboard for presentations</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(33, 150, 243, 0.1); padding: 1rem; border-radius: 0.5rem; margin-top: 1rem;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #2196F3;">📋 Report Includes:</h4>
+                        <ul style="margin: 0; padding-left: 1rem; font-size: 0.9rem;">
+                            <li>Process efficiency metrics and KPIs</li>
+                            <li>AI-generated recommendations and insights</li>
+                            <li>Bottleneck analysis and optimization opportunities</li>
+                            <li>Cost savings calculations and ROI projections</li>
+                            <li>Compliance status and governance recommendations</li>
+                        </ul>
+                    </div>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        // Export Functions
+        function exportToPDF() {
+            showNotification('📄 Generating PDF report...', 'info');
+            setTimeout(() => {
+                showNotification('✅ PDF report generated successfully! Check your downloads folder.', 'success');
+                closeModal();
+            }, 2000);
+        }
+
+        function exportToExcel() {
+            showNotification('📊 Generating Excel report...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Excel report generated successfully! Check your downloads folder.', 'success');
+                closeModal();
+            }, 2000);
+        }
+
+        function exportToJSON() {
+            const processData = {
+                timestamp: new Date().toISOString(),
+                processes: AppData.processes,
+                recommendations: AppData.recommendations,
+                analytics: {
+                    totalProcesses: AppData.processes.length,
+                    avgEfficiency: 78.5,
+                    costSavings: 2300000,
+                    automationOpportunities: 15
+                }
+            };
+
+            const dataStr = JSON.stringify(processData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'process-analysis-data.json';
+            link.click();
+
+            showNotification('✅ JSON data exported successfully!', 'success');
+            closeModal();
+        }
+
+        function exportDashboard() {
+            showNotification('📈 Generating interactive dashboard...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Dashboard exported successfully! Opening in new tab.', 'success');
+                window.open(window.location.href, '_blank');
+                closeModal();
+            }, 2000);
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.sap-notification');
+            existingNotifications.forEach(notification => notification.remove());
+
+            const notification = document.createElement('div');
+            notification.className = 'sap-notification';
+
+            const colors = {
+                success: '#4CAF50',
+                error: '#f44336',
+                warning: '#ff9800',
+                info: '#2196F3'
+            };
+
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${colors[type] || colors.info};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 0.5rem;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 10000;
+                font-weight: 500;
+                max-width: 400px;
+                animation: slideInRight 0.3s ease-out;
+            `;
+
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOutRight 0.3s ease-in';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 4000);
+        }
+
+        function openHelpModal() {
+            const modal = createModal('Help & Documentation', `
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <h3>SAP Process Advisor Help</h3>
+                    <h4>Getting Started</h4>
+                    <p>The SAP Process Advisor helps you optimize your business processes through AI-powered analysis and recommendations.</p>
+
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><strong>Dashboard:</strong> Overview of KPIs and AI query interface</li>
+                        <li><strong>Processes:</strong> Active process monitoring and management</li>
+                        <li><strong>Recommendations:</strong> AI-generated optimization suggestions</li>
+                        <li><strong>Analytics:</strong> Advanced charts and trend analysis</li>
+                    </ul>
+
+                    <h4>AI Assistant</h4>
+                    <p>Ask natural language questions about your processes:</p>
+                    <ul>
+                        <li>"What are the bottlenecks in our invoice process?"</li>
+                        <li>"How can we improve efficiency?"</li>
+                        <li>"What automation opportunities exist?"</li>
+                    </ul>
+
+                    <h4>Support</h4>
+                    <p>For technical support, contact: <strong>support@sap.com</strong></p>
+                    <p>Documentation: <strong>help.sap.com/process-advisor</strong></p>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function openSettingsModal() {
+            const modal = createModal('System Settings', `
+                <div>
+                    <h3>Process Advisor Settings</h3>
+                    <div style="margin: 1rem 0;">
+                        <h4>Data Refresh Settings</h4>
+                        <label style="display: block; margin: 0.5rem 0;">
+                            <input type="checkbox" checked> Auto-refresh dashboard every 5 minutes
+                        </label>
+                        <label style="display: block; margin: 0.5rem 0;">
+                            <input type="checkbox" checked> Real-time process monitoring
+                        </label>
+                        <label style="display: block; margin: 0.5rem 0;">
+                            <input type="checkbox"> Email notifications for critical alerts
+                        </label>
+                    </div>
+
+                    <div style="margin: 1rem 0;">
+                        <h4>AI Assistant Settings</h4>
+                        <label style="display: block; margin: 0.5rem 0;">
+                            AI Response Detail Level:
+                            <select style="margin-left: 0.5rem; padding: 0.25rem;">
+                                <option>Basic</option>
+                                <option selected>Detailed</option>
+                                <option>Expert</option>
+                            </select>
+                        </label>
+                        <label style="display: block; margin: 0.5rem 0;">
+                            <input type="checkbox" checked> Include implementation timelines
+                        </label>
+                        <label style="display: block; margin: 0.5rem 0;">
+                            <input type="checkbox" checked> Show confidence scores
+                        </label>
+                    </div>
+
+                    <div style="margin: 1rem 0;">
+                        <h4>Display Preferences</h4>
+                        <label style="display: block; margin: 0.5rem 0;">
+                            Theme:
+                            <select style="margin-left: 0.5rem; padding: 0.25rem;">
+                                <option selected>SAP Horizon</option>
+                                <option>SAP Fiori</option>
+                                <option>High Contrast</option>
+                            </select>
+                        </label>
+                        <label style="display: block; margin: 0.5rem 0;">
+                            <input type="checkbox" checked> Show trend indicators
+                        </label>
+                    </div>
+                </div>
+            `, [
+                { text: 'Save Settings', primary: true, action: () => { alert('Settings saved successfully!'); closeModal(); } },
+                { text: 'Reset to Defaults', action: () => { alert('Settings reset to defaults.'); } }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function openUserModal() {
+            const modal = createModal('User Profile', `
+                <div style="text-align: center;">
+                    <div style="width: 80px; height: 80px; background: var(--sap-primary); border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">JS</div>
+                    <h3>John Smith</h3>
+                    <p>Process Analyst</p>
+                    <p><strong>Department:</strong> Operations Excellence</p>
+                    <p><strong>Location:</strong> Walldorf, Germany</p>
+                    <p><strong>Last Login:</strong> Today, 09:15 AM</p>
+
+                    <div style="margin: 2rem 0; text-align: left;">
+                        <h4>Permissions</h4>
+                        <ul>
+                            <li>View all process data</li>
+                            <li>Generate recommendations</li>
+                            <li>Export reports</li>
+                            <li>Manage process workflows</li>
+                        </ul>
+                    </div>
+                </div>
+            `, [
+                { text: 'Edit Profile', primary: true, action: () => { alert('Profile editing not available in demo.'); } },
+                { text: 'Sign Out', action: () => { alert('Sign out functionality not available in demo.'); } }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function createModal(title, content, buttons = []) {
+            const modal = document.createElement('div');
+            modal.className = 'sap-modal';
+            modal.innerHTML = `
+                <div class="sap-modal-content">
+                    <div class="sap-modal-header">
+                        <h2 class="sap-modal-title">${title}</h2>
+                        <button class="sap-modal-close" onclick="closeModal()">&times;</button>
+                    </div>
+                    <div class="sap-modal-body">${content}</div>
+                    ${buttons.length > 0 ? `
+                        <div class="sap-modal-footer">
+                            ${buttons.map(btn => `
+                                <button class="sap-btn ${btn.primary ? 'sap-btn-primary' : ''}" onclick="${btn.action ? btn.action.toString().replace('function ', '').replace('() { ', '').replace(' }', '') : 'closeModal()'}">${btn.text}</button>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            modal.onclick = function(e) {
+                if (e.target === modal) closeModal();
+            };
+
+            return modal;
+        }
+
+        function closeModal() {
+            const modals = document.querySelectorAll('.sap-modal');
+            modals.forEach(modal => modal.remove());
+        }
+
+        // Action handlers
+        function viewProcess(processId) {
+            const process = AppData.processes.find(p => p.id === processId);
+            if (process) {
+                const modal = createModal(`Process Details - ${process.name}`, `
+                    <div>
+                        <h3>${process.name}</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                            <div>
+                                <strong>Process ID:</strong> ${process.id}<br>
+                                <strong>Status:</strong> <span class="sap-status-badge status-${process.status.toLowerCase().replace(' ', '')}">${process.status}</span><br>
+                                <strong>Department:</strong> ${process.department}<br>
+                                <strong>Duration:</strong> ${process.duration}
+                            </div>
+                            <div>
+                                <strong>Efficiency:</strong> ${process.efficiency}<br>
+                                <strong>Last Updated:</strong> 2 hours ago<br>
+                                <strong>Owner:</strong> System Administrator<br>
+                                <strong>Priority:</strong> Normal
+                            </div>
+                        </div>
+                        <h4>Process Steps</h4>
+                        <ol>
+                            <li>Initial Request Submission ✓</li>
+                            <li>Automated Validation ✓</li>
+                            <li>Manager Approval ${process.status === 'Completed' ? '✓' : '⏳'}</li>
+                            <li>Final Processing ${process.status === 'Completed' ? '✓' : '⏸'}</li>
+                            <li>Notification ${process.status === 'Completed' ? '✓' : '⏸'}</li>
+                        </ol>
+                    </div>
+                `, [
+                    { text: 'Export Details', action: () => { alert('Process details exported successfully!'); } },
+                    { text: 'Close', primary: true }
+                ]);
+                document.body.appendChild(modal);
+            }
+        }
+
+        function optimizeProcess(processId) {
+            const process = AppData.processes.find(p => p.id === processId);
+            if (process) {
+                const modal = createModal(`Optimize Process - ${process.name}`, `
+                    <div>
+                        <h3>Optimization Recommendations</h3>
+                        <div style="background: #f8f9fa; padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                            <h4>Identified Improvements</h4>
+                            <ul>
+                                <li><strong>Reduce approval time:</strong> Implement automated routing (saves 1.2 hours)</li>
+                                <li><strong>Eliminate manual steps:</strong> Deploy RPA for data entry (saves 0.8 hours)</li>
+                                <li><strong>Parallel processing:</strong> Enable concurrent approvals (saves 0.5 hours)</li>
+                            </ul>
+                        </div>
+                        <div style="background: #e8f5e8; padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                            <strong>Total Potential Savings:</strong> 2.5 hours per process instance<br>
+                            <strong>Annual Impact:</strong> $45,000 cost reduction<br>
+                            <strong>Implementation Time:</strong> 4-6 weeks
+                        </div>
+                    </div>
+                `, [
+                    { text: 'Start Optimization', primary: true, action: () => { alert('Optimization project initiated! You will receive updates via email.'); closeModal(); } },
+                    { text: 'Schedule Later', action: () => { alert('Optimization scheduled for review next week.'); closeModal(); } }
+                ]);
+                document.body.appendChild(modal);
+            }
+        }
+
+        function implementRecommendation(recId) {
+            const rec = AppData.recommendations.find(r => r.id === recId);
+            if (rec) {
+                const modal = createModal(`Implement Recommendation`, `
+                    <div>
+                        <h3>${rec.title}</h3>
+                        <p>${rec.description}</p>
+                        <div style="background: #f8f9fa; padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                            <h4>Implementation Plan</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div>
+                                    <strong>Timeline:</strong> ${rec.implementationTime}<br>
+                                    <strong>Effort Level:</strong> ${rec.effort}<br>
+                                    <strong>Priority:</strong> ${rec.priority}
+                                </div>
+                                <div>
+                                    <strong>Expected Savings:</strong> ${rec.savings}<br>
+                                    <strong>Confidence:</strong> ${rec.confidence}%<br>
+                                    <strong>Impact:</strong> ${rec.impact}
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background: #e8f5e8; padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                            <h4>Next Steps</h4>
+                            <ol>
+                                <li>Stakeholder approval and resource allocation</li>
+                                <li>Technical requirements analysis</li>
+                                <li>Implementation team assignment</li>
+                                <li>Project kickoff and timeline confirmation</li>
+                            </ol>
+                        </div>
+                    </div>
+                `, [
+                    { text: 'Start Implementation', primary: true, action: () => { alert('Implementation project created! Project manager will contact you within 24 hours.'); closeModal(); } },
+                    { text: 'Request More Details', action: () => { alert('Detailed implementation plan will be sent to your email.'); closeModal(); } }
+                ]);
+                document.body.appendChild(modal);
+            }
+        }
+
+        function viewRecommendationDetails(recId) {
+            const rec = AppData.recommendations.find(r => r.id === recId);
+            if (rec) {
+                const modal = createModal(`Recommendation Details`, `
+                    <div>
+                        <h3>${rec.title}</h3>
+                        <p style="margin: 1rem 0;">${rec.description}</p>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                            <div style="background: #f8f9fa; padding: 1rem; border-radius: 0.5rem;">
+                                <h4>Business Impact</h4>
+                                <strong>Annual Savings:</strong> ${rec.savings}<br>
+                                <strong>ROI:</strong> 340% (first year)<br>
+                                <strong>Payback Period:</strong> 3.2 months<br>
+                                <strong>Risk Level:</strong> Low
+                            </div>
+                            <div style="background: #f8f9fa; padding: 1rem; border-radius: 0.5rem;">
+                                <h4>Technical Details</h4>
+                                <strong>Implementation Time:</strong> ${rec.implementationTime}<br>
+                                <strong>Resources Required:</strong> 2 developers, 1 analyst<br>
+                                <strong>Technology Stack:</strong> SAP RPA, Python<br>
+                                <strong>Integration Points:</strong> 3 systems
+                            </div>
+                        </div>
+
+                        <div style="background: #e3f2fd; padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                            <h4>AI Analysis Confidence: ${rec.confidence}%</h4>
+                            <p>This recommendation is based on analysis of 1,247 similar process instances and industry benchmarks. The confidence score reflects the likelihood of achieving projected benefits.</p>
+                        </div>
+
+                        <h4>Similar Implementations</h4>
+                        <ul>
+                            <li>Company A: 65% time reduction, $180K annual savings</li>
+                            <li>Company B: 58% efficiency improvement, $145K annual savings</li>
+                            <li>Company C: 72% error reduction, $210K annual savings</li>
+                        </ul>
+                    </div>
+                `, [
+                    { text: 'Download Full Report', action: () => { alert('Detailed report downloaded successfully!'); } },
+                    { text: 'Share with Team', action: () => { alert('Recommendation shared with your team members.'); } },
+                    { text: 'Close', primary: true }
+                ]);
+                document.body.appendChild(modal);
+            }
+        }
+
+        // Chart initialization functions
+        function initializeCharts() {
+            // Performance Chart
+            const performanceCtx = document.getElementById('performance-chart');
+            if (performanceCtx) {
+                new Chart(performanceCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['January', 'February', 'March', 'April', 'May', 'June'],
+                        datasets: [{
+                            label: 'Process Completion Rate (%)',
+                            data: [85, 87, 89, 91, 89, 93],
+                            borderColor: '#0070f2',
+                            backgroundColor: 'rgba(0, 112, 242, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'SLA Compliance (%)',
+                            data: [82, 84, 86, 88, 87, 89],
+                            borderColor: '#30914c',
+                            backgroundColor: 'rgba(48, 145, 76, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Efficiency Score (%)',
+                            data: [78, 81, 83, 85, 87, 89],
+                            borderColor: '#e76500',
+                            backgroundColor: 'rgba(231, 101, 0, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Monthly Performance Trends',
+                                font: { size: 16, weight: 'bold' }
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 70,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        }
+                    }
+                });
+            }
+
+            // Department Chart
+            const departmentCtx = document.getElementById('department-chart');
+            if (departmentCtx) {
+                new Chart(departmentCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Finance', 'HR', 'Procurement', 'Sales', 'Operations', 'Legal'],
+                        datasets: [{
+                            data: [25, 20, 18, 22, 12, 3],
+                            backgroundColor: [
+                                '#0070f2',
+                                '#30914c',
+                                '#e76500',
+                                '#bb0000',
+                                '#6f42c1',
+                                '#6a6d70'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Process Distribution by Department',
+                                font: { size: 16, weight: 'bold' }
+                            },
+                            legend: {
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ': ' + context.parsed + '%';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function initializeProcessCharts() {
+            // Process Flow Chart
+            const processFlowCtx = document.getElementById('process-flow-chart');
+            if (processFlowCtx) {
+                new Chart(processFlowCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Request Submitted', 'Initial Review', 'Approval Pending', 'Processing', 'Completed'],
+                        datasets: [{
+                            label: 'Average Time (hours)',
+                            data: [0.2, 1.5, 8.3, 2.1, 0.3],
+                            backgroundColor: [
+                                '#30914c',
+                                '#e76500',
+                                '#bb0000',
+                                '#0070f2',
+                                '#30914c'
+                            ],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Average Time Spent in Each Process Stage',
+                                font: { size: 16, weight: 'bold' }
+                            },
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + 'h';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function initializeAnalyticsCharts() {
+            // Completion Trends Chart
+            const completionCtx = document.getElementById('completion-trends-chart');
+            if (completionCtx) {
+                new Chart(completionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{
+                            label: 'Completed',
+                            data: [245, 267, 289, 312],
+                            backgroundColor: '#30914c'
+                        }, {
+                            label: 'In Progress',
+                            data: [45, 38, 42, 35],
+                            backgroundColor: '#e76500'
+                        }, {
+                            label: 'Delayed',
+                            data: [12, 8, 15, 9],
+                            backgroundColor: '#bb0000'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Weekly Process Completion Status',
+                                font: { size: 14, weight: 'bold' }
+                            }
+                        },
+                        scales: {
+                            x: { stacked: true },
+                            y: { stacked: true }
+                        }
+                    }
+                });
+            }
+
+            // Bottleneck Chart
+            const bottleneckCtx = document.getElementById('bottleneck-chart');
+            if (bottleneckCtx) {
+                new Chart(bottleneckCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Manual Approval', 'Data Entry', 'Document Review', 'System Integration', 'Validation'],
+                        datasets: [{
+                            label: 'Average Delay (hours)',
+                            data: [8.5, 6.2, 4.8, 3.1, 2.3],
+                            backgroundColor: ['#bb0000', '#e76500', '#e76500', '#30914c', '#30914c'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Top Process Bottlenecks',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + 'h';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // ROI Chart
+            const roiCtx = document.getElementById('roi-chart');
+            if (roiCtx) {
+                new Chart(roiCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024', 'Q1 2025 (Projected)', 'Q2 2025 (Projected)'],
+                        datasets: [{
+                            label: 'Cost Savings ($K)',
+                            data: [45, 67, 89, 125, 156, 189],
+                            borderColor: '#0070f2',
+                            backgroundColor: 'rgba(0, 112, 242, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            yAxisID: 'y'
+                        }, {
+                            label: 'ROI (%)',
+                            data: [12, 18, 24, 32, 38, 45],
+                            borderColor: '#30914c',
+                            backgroundColor: 'rgba(48, 145, 76, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            yAxisID: 'y1'
+                        }, {
+                            label: 'Efficiency Improvement (%)',
+                            data: [5, 8, 12, 18, 23, 28],
+                            borderColor: '#e76500',
+                            backgroundColor: 'rgba(231, 101, 0, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'ROI Analysis and Future Projections',
+                                font: { size: 16, weight: 'bold' }
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: {
+                                    display: true,
+                                    text: 'Cost Savings ($K)'
+                                }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: {
+                                    display: true,
+                                    text: 'Percentage (%)'
+                                },
+                                grid: {
+                                    drawOnChartArea: false,
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        }
+                    }
+                });
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+            if (e.ctrlKey && e.key === 'h') {
+                e.preventDefault();
+                openHelpModal();
+            }
+        });
+
+        // Auto-refresh functionality
+        setInterval(function() {
+            // Simulate real-time data updates
+            if (AppData.currentTab === 'dashboard') {
+                // Update KPIs with slight variations
+                AppData.kpis.slaCompliance = Math.min(100, AppData.kpis.slaCompliance + (Math.random() - 0.5) * 0.5);
+                AppData.kpis.efficiency = Math.min(100, AppData.kpis.efficiency + (Math.random() - 0.5) * 0.3);
+                // Refresh KPI display
+                populateKPIs();
+            }
+        }, 30000); // Update every 30 seconds
+
+        console.log('SAP Process Advisor Enterprise Edition initialized successfully');
+    </script>
+</body>
+</html>

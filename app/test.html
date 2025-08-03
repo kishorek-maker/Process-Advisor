@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Test UI5 Loading</title>
+    <script id="sap-ui-bootstrap"
+        src="https://ui5.sap.com/resources/sap-ui-core.js"
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-libs="sap.m,sap.ui.core"
+        data-sap-ui-compatVersion="edge"
+        data-sap-ui-async="true">
+    </script>
+    <script>
+        sap.ui.getCore().attachInit(function() {
+            sap.ui.require([
+                "sap/m/App",
+                "sap/m/Page",
+                "sap/m/Button",
+                "sap/m/MessageToast"
+            ], function(App, Page, Button, MessageToast) {
+                
+                var oButton = new Button({
+                    text: "Hello SAP UI5!",
+                    press: function() {
+                        MessageToast.show("UI5 is working!");
+                    }
+                });
+                
+                var oPage = new Page({
+                    title: "Test Page",
+                    content: [oButton]
+                });
+                
+                var oApp = new App({
+                    pages: [oPage]
+                });
+                
+                oApp.placeAt("content");
+            });
+        });
+    </script>
+</head>
+<body class="sapUiBody" id="content">
+    <div id="loading">Loading UI5...</div>
+</body>
+</html>

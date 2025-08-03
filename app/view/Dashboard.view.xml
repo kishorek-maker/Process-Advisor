@@ -1,0 +1,207 @@
+<mvc:View
+    controllerName="processadvisor.controller.Dashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:suite="sap.suite.ui.commons">
+
+    <Page title="Process Analytics Dashboard" showNavButton="false">
+        
+        <content>
+            <VBox class="sapUiMediumMargin">
+                
+                <!-- KPI Overview -->
+                <Panel headerText="Key Performance Indicators" class="sapUiMediumMarginBottom">
+                    <content>
+                        <HBox class="sapUiMediumMargin">
+                            
+                            <!-- Total Processes -->
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/dashboardData/kpis/totalProcesses}" class="kpi-value"/>
+                                <Text text="Total Processes" class="kpi-label"/>
+                                <core:Icon src="sap-icon://process" size="1.5rem" color="#0070f2" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            
+                            <!-- Completed Processes -->
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/dashboardData/kpis/completedProcesses}" class="kpi-value"/>
+                                <Text text="Completed" class="kpi-label"/>
+                                <core:Icon src="sap-icon://complete" size="1.5rem" color="#2e7d32" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            
+                            <!-- Pending Processes -->
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/dashboardData/kpis/pendingProcesses}" class="kpi-value"/>
+                                <Text text="Pending" class="kpi-label"/>
+                                <core:Icon src="sap-icon://pending" size="1.5rem" color="#ef6c00" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            
+                            <!-- Avg Processing Time -->
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/dashboardData/kpis/avgProcessingTime} min" class="kpi-value"/>
+                                <Text text="Avg Processing Time" class="kpi-label"/>
+                                <core:Icon src="sap-icon://time-entry-request" size="1.5rem" color="#7b1fa2" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            
+                            <!-- SLA Compliance -->
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/dashboardData/kpis/slaCompliance}%" class="kpi-value"/>
+                                <Text text="SLA Compliance" class="kpi-label"/>
+                                <core:Icon src="sap-icon://quality-issue" size="1.5rem" color="#1976d2" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            
+                            <!-- Automation Rate -->
+                            <VBox class="kpi-tile" width="16.66%">
+                                <Text text="{view>/dashboardData/kpis/automationRate}%" class="kpi-value"/>
+                                <Text text="Automation Rate" class="kpi-label"/>
+                                <core:Icon src="sap-icon://robot" size="1.5rem" color="#c62828" class="sapUiSmallMarginTop"/>
+                            </VBox>
+                            
+                        </HBox>
+                    </content>
+                </Panel>
+
+                <!-- Charts Row -->
+                <HBox class="sapUiMediumMarginBottom">
+                    
+                    <!-- Process Distribution Chart -->
+                    <Panel headerText="Process Distribution by Type" width="50%" class="sapUiSmallMarginEnd">
+                        <content>
+                            <VBox class="chart-container">
+                                <List items="{view>/dashboardData/processDistribution}" class="sapUiMediumMargin">
+                                    <CustomListItem>
+                                        <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%">
+                                            <VBox>
+                                                <Text text="{view>processType}" class="sapUiMediumMarginEnd"/>
+                                                <Text text="{view>department}" class="sapUiTinyText"/>
+                                            </VBox>
+                                            <VBox alignItems="End">
+                                                <Text text="{view>count}" class="kpi-value" style="font-size: 1.2rem;"/>
+                                                <Text text="processes" class="kpi-label"/>
+                                            </VBox>
+                                        </HBox>
+                                    </CustomListItem>
+                                </List>
+                            </VBox>
+                        </content>
+                    </Panel>
+
+                    <!-- Recent Activity -->
+                    <Panel headerText="Recent Process Activity" width="50%" class="sapUiSmallMarginBegin">
+                        <content>
+                            <VBox class="chart-container">
+                                <List items="{/ProcessLogs}" class="sapUiMediumMargin" growing="true" growingThreshold="5">
+                                    <StandardListItem 
+                                        title="{processInstanceId}"
+                                        description="{processType} - {department}"
+                                        info="{status}"
+                                        infoState="{= ${status} === 'COMPLETED' ? 'Success' : ${status} === 'IN_PROGRESS' ? 'Warning' : 'Error' }"
+                                        icon="sap-icon://process"
+                                        press="onProcessPress"/>
+                                </List>
+                            </VBox>
+                        </content>
+                    </Panel>
+
+                </HBox>
+
+                <!-- Recommendations Section -->
+                <Panel headerText="AI-Powered Recommendations" class="sapUiMediumMarginBottom">
+                    <headerToolbar>
+                        <Toolbar>
+                            <Title text="AI-Powered Recommendations"/>
+                            <ToolbarSpacer/>
+                            <Button text="View All" icon="sap-icon://navigation-right-arrow" press="onViewAllRecommendations"/>
+                        </Toolbar>
+                    </headerToolbar>
+                    <content>
+                        <VBox class="sapUiMediumMargin">
+                            
+                            <!-- No Recommendations Message -->
+                            <VBox visible="{= ${view>/dashboardData/recentRecommendations}.length === 0 }" 
+                                  alignItems="Center" 
+                                  class="sapUiLargeMargin">
+                                <core:Icon src="sap-icon://lightbulb" size="3rem" color="#666" class="sapUiMediumMarginBottom"/>
+                                <Title text="No Recommendations Yet" level="H3" class="sapUiSmallMarginBottom"/>
+                                <Text text="Use the AI Assistant to analyze your processes and get intelligent recommendations." 
+                                      textAlign="Center" 
+                                      class="sapUiMediumMarginBottom"/>
+                                <Button text="Ask AI Assistant" 
+                                        icon="sap-icon://ai" 
+                                        type="Emphasized" 
+                                        press="onAIQueryPress"/>
+                            </VBox>
+
+                            <!-- Recommendations List -->
+                            <List items="{view>/dashboardData/recentRecommendations}" 
+                                  visible="{= ${view>/dashboardData/recentRecommendations}.length > 0 }">
+                                <CustomListItem press="onRecommendationPress">
+                                    <VBox class="recommendation-card" width="100%">
+                                        <HBox justifyContent="SpaceBetween" alignItems="Center" class="recommendation-header">
+                                            <VBox width="70%">
+                                                <Text text="{view>title}" class="recommendation-title"/>
+                                                <Text text="{view>description}" 
+                                                      maxLines="2" 
+                                                      class="sapUiSmallMarginTop"/>
+                                                <HBox alignItems="Center" class="sapUiSmallMarginTop">
+                                                    <Text text="{view>category}" class="sapUiTinyText sapUiMediumMarginEnd"/>
+                                                    <core:Icon src="sap-icon://ai" size="0.75rem" color="#667eea" class="sapUiTinyMarginEnd"/>
+                                                    <Text text="AI Generated" class="sapUiTinyText"/>
+                                                </HBox>
+                                            </VBox>
+                                            <VBox alignItems="End" width="30%">
+                                                <Text text="{view>priority}" 
+                                                      class="recommendation-priority priority-{= ${view>priority}.toLowerCase() }"/>
+                                                <Text text="Confidence: {= Math.round(${view>confidenceScore} * 100) }%" 
+                                                      class="confidence-score sapUiTinyMarginTop"/>
+                                                <Text text="ROI: {view>expectedROI}%" 
+                                                      class="sapUiTinyText sapUiTinyMarginTop"/>
+                                            </VBox>
+                                        </HBox>
+                                    </VBox>
+                                </CustomListItem>
+                            </List>
+
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- Quick Actions -->
+                <Panel headerText="Quick Actions">
+                    <content>
+                        <HBox class="sapUiMediumMargin">
+                            
+                            <Button text="Analyze Processes" 
+                                    icon="sap-icon://search" 
+                                    type="Emphasized" 
+                                    width="200px"
+                                    class="sapUiMediumMarginEnd"
+                                    press="onAnalyzeProcesses"/>
+                            
+                            <Button text="View All Processes" 
+                                    icon="sap-icon://process" 
+                                    width="200px"
+                                    class="sapUiMediumMarginEnd"
+                                    press="onViewAllProcesses"/>
+                            
+                            <Button text="Export Analytics" 
+                                    icon="sap-icon://download" 
+                                    width="200px"
+                                    class="sapUiMediumMarginEnd"
+                                    press="onExportAnalytics"/>
+                            
+                            <Button text="Settings" 
+                                    icon="sap-icon://settings" 
+                                    width="200px"
+                                    press="onSettings"/>
+                            
+                        </HBox>
+                    </content>
+                </Panel>
+
+            </VBox>
+        </content>
+        
+    </Page>
+
+</mvc:View>

@@ -1,0 +1,6 @@
+ID,email,firstName,lastName,role,department,isActive,preferences
+1,admin@company.com,System,Administrator,ADMIN,IT,true,"{""theme"":""sap_horizon"",""language"":""en"",""timezone"":""UTC""}"
+2,analyst@company.com,Process,Analyst,PROCESS_ANALYST,Operations,true,"{""theme"":""sap_horizon"",""language"":""en"",""timezone"":""UTC"",""defaultDashboard"":""process_overview""}"
+3,consultant@company.com,SAP,Consultant,CONSULTANT,Consulting,true,"{""theme"":""sap_horizon"",""language"":""en"",""timezone"":""UTC"",""showAdvancedFeatures"":true}"
+4,manager@company.com,Business,Manager,BUSINESS_USER,Finance,true,"{""theme"":""sap_horizon"",""language"":""en"",""timezone"":""UTC""}"
+5,user@company.com,End,User,BUSINESS_USER,Sales,true,"{""theme"":""sap_horizon"",""language"":""en"",""timezone"":""UTC""}"
