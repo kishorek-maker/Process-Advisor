@@ -10,13 +10,8 @@
         },
         "dataSources": {
             "mainService": {
-                "uri": "http://localhost:4008/process-advisor/",
-                "type": "OData",
-                "settings": {
-                    "annotations": [],
-                    "localUri": "localService/metadata.xml",
-                    "odataVersion": "2.0"
-                }
+                "uri": "/process-advisor/",
+                "type": "REST"
             }
         }
     },
@@ -43,12 +38,7 @@
         "models": {
             "": {
                 "dataSource": "mainService",
-                "type": "sap.ui.model.odata.v2.ODataModel",
-                "settings": {
-                    "defaultOperationMode": "Server",
-                    "defaultBindingMode": "TwoWay",
-                    "defaultCountMode": "Request"
-                }
+                "type": "sap.ui.model.json.JSONModel"
             }
         },
         "routing": {

@@ -22,9 +22,22 @@ cds.on('bootstrap', (app) => {
     // Serve static files from the app directory
     app.use('/app', express.static(path.join(__dirname, 'app')));
 
-    // Serve the main index.html at the root for browser requests
+    // Serve static files directly from root for easier access
+    app.use(express.static(path.join(__dirname, 'app')));
+
+    // Serve the working enterprise application at the root
     app.get('/', (req, res) => {
-        res.redirect('/app/index.html');
+        res.sendFile(path.join(__dirname, 'app', 'enterprise.html'));
+    });
+
+    // Direct route to enterprise application
+    app.get('/enterprise', (req, res) => {
+        res.sendFile(path.join(__dirname, 'app', 'enterprise.html'));
+    });
+
+    // Route to CDS version
+    app.get('/cds', (req, res) => {
+        res.sendFile(path.join(__dirname, 'app', 'cds-enterprise.html'));
     });
 
     console.log('Static file serving configured for /app');

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx">
+  <edmx:DataServices m:DataServiceVersion="1.0" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata">
+    <Schema Namespace="ProcessAdvisorService" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+      <EntityContainer Name="ProcessAdvisorService" m:IsDefaultEntityContainer="true">
+        <EntitySet Name="Processes" EntityType="ProcessAdvisorService.Process"/>
+        <EntitySet Name="Recommendations" EntityType="ProcessAdvisorService.Recommendation"/>
+        <EntitySet Name="Analytics" EntityType="ProcessAdvisorService.Analytics"/>
+      </EntityContainer>
+      
+      <EntityType Name="Process">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="Name" Type="Edm.String"/>
+        <Property Name="Status" Type="Edm.String"/>
+        <Property Name="Efficiency" Type="Edm.Decimal"/>
+        <Property Name="Volume" Type="Edm.Int32"/>
+      </EntityType>
+      
+      <EntityType Name="Recommendation">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="Title" Type="Edm.String"/>
+        <Property Name="Description" Type="Edm.String"/>
+        <Property Name="Priority" Type="Edm.String"/>
+        <Property Name="ROI" Type="Edm.Decimal"/>
+      </EntityType>
+      
+      <EntityType Name="Analytics">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <Property Name="KPI" Type="Edm.String"/>
+        <Property Name="Value" Type="Edm.Decimal"/>
+        <Property Name="Trend" Type="Edm.String"/>
+      </EntityType>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
