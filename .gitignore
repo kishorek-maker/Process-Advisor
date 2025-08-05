@@ -1,34 +1,29 @@
-# CAP process-advisor
-_out
-*.db
-*.sqlite
-connection.properties
-default-*.json
-.cdsrc-private.json
-gen/
+# Ignore environment files (tokens, passwords, secrets)
+.env
+
+# Ignore node modules (packages installed via npm)
 node_modules/
-target/
 
-# Web IDE, App Studio
-.che/
-.gen/
-
-# MTA
-*_mta_build_tmp
-*.mtar
-mta_archives/
-
-# Other
-.DS_Store
-*.orig
+# Ignore log files
 *.log
 
-*.iml
-*.flattened-pom.xml
+# Ignore database and CSV files
+*.sqlite
+*.csv
 
-# IDEs
-# .vscode
-# .idea
+# Ignore Python caches
+__pycache__/
+*.pyc
 
-# @cap-js/cds-typer
-@cds-models
+# Ignore OS-generated files
+.DS_Store
+Thumbs.db
+
+# Ignore IDE/workspace settings
+.vscode/
+.idea/
+
+# Ignore temporary or generated files
+*.pdf
+*.pptx
+*.docx
